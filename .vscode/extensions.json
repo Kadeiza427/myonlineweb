@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "rangav.vscode-thunder-client",
+    "eamodio.gitlens",
+    "christian-kohler.path-intellisense",
+    "editorconfig.editorconfig",
+    "usernamehw.errorlens"
+  ]
+}

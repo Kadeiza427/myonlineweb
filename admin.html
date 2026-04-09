@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G69 Kenya | Admin Portal</title>
+    <style>
+        :root { --primary:rgb(30,41,59); --accent:rgb(34,197,94); --accent-dark:rgb(37,99,235); --bg:rgb(245,246,248); --card:rgb(255,255,255); --red:rgb(229,57,53); --text:rgb(15,23,42); --input-bg:rgb(248,251,255); --input-border:rgb(148,163,184); --input-focus:rgb(37,99,235); --input-placeholder:rgb(100,116,139); }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { font-size:clamp(14px,1.5vw,16px); }
+        body { font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); }
+        input:not([type="radio"]):not([type="checkbox"]), textarea, select {
+            background:var(--input-bg); color:var(--text); border:1px solid var(--input-border);
+            box-shadow:inset 0 1px 2px rgba(15,23,42,0.04);
+        }
+        input:not([type="radio"]):not([type="checkbox"])::placeholder, textarea::placeholder { color:var(--input-placeholder); opacity:1; }
+        input:not([type="radio"]):not([type="checkbox"]):focus, textarea:focus, select:focus {
+            outline:none; border-color:var(--input-focus);
+            box-shadow:0 0 0 3px rgba(59,130,246,0.18), inset 0 1px 2px rgba(15,23,42,0.04);
+        }
+
+        /* Auth screen */
+        #authScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; }
+        .auth-card {
+            background:var(--card); border-radius:14px; padding:36px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.15); width:min(400px,92%); text-align:center;
+        }
+        .auth-card h2 { color:var(--primary); margin-bottom:6px; }
+        .auth-card p.sub { color:rgb(119,119,119); font-size:0.9rem; margin-bottom:20px; }
+        .auth-card input {
+            width:100%; padding:11px 14px; border:1px solid rgb(204,204,204); border-radius:8px;
+            font-size:1rem; margin-bottom:12px;
+        }
+        .auth-card input:focus { outline:none; border-color:var(--accent); }
+        .auth-card .btn-primary {
+            width:100%; padding:12px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:rgb(255,255,255);
+            border:none; border-radius:8px; font-size:1rem; font-weight:bold; cursor:pointer; margin-bottom:10px;
+            box-shadow:0 3px 10px rgba(46,204,113,0.3); transition:all 0.2s;
+        }
+        .auth-card .btn-primary:hover { opacity:0.9; transform:translateY(-1px); }
+        .auth-card .btn-link {
+            background:none; border:none; color:var(--accent); cursor:pointer;
+            font-size:0.9rem; text-decoration:underline;
+        }
+        .auth-msg { font-size:0.88rem; margin-top:8px; min-height:18px; }
+        .auth-msg.err { color:var(--red); }
+        .auth-msg.ok  { color:rgb(46,125,50); }
+
+        /* Admin layout */
+        #adminPanel { display:none; }
+        .admin-nav {
+            background:linear-gradient(135deg,rgb(15,23,42),rgb(37,99,235)); color:rgb(255,255,255); padding:0 clamp(12px,4vw,5%);
+            min-height:60px; display:flex; align-items:center; justify-content:space-between;
+            flex-wrap:wrap; gap:8px; box-shadow:0 2px 12px rgba(0,0,0,0.25);
+        }
+        .admin-nav h1 { font-size:clamp(1rem,2.5vw,1.2rem); }
+        .admin-nav span { font-size:0.85rem; opacity:0.75; margin-left:10px; }
+        .admin-nav button {
+            background:rgba(219,234,254,0.18); border:1px solid rgba(191,219,254,0.35); color:rgb(255,255,255);
+            padding:7px 16px; border-radius:999px; cursor:pointer; font-size:0.9rem; white-space:nowrap;
+            transition:background 0.2s, transform 0.2s, border-color 0.2s;
+        }
+        .admin-nav button:hover { background:rgba(191,219,254,0.28); border-color:rgba(219,234,254,0.65); transform:translateY(-1px); }
+        .admin-tabs { display:flex; gap:8px; background:rgb(255,255,255); padding:12px clamp(12px,4vw,5%); overflow-x:auto; scrollbar-width:none; border-bottom:1px solid rgb(191,219,254); box-shadow:inset 0 -1px 0 rgba(37,99,235,0.06); }
+        .admin-tabs::-webkit-scrollbar { display:none; }
+        .tab-btn {
+            padding:10px clamp(12px,2vw,18px); background:rgb(248,250,252); border:1px solid rgb(226,232,240); color:rgb(100,116,139);
+            font-size:clamp(0.82rem,1.5vw,0.95rem); font-weight:600; cursor:pointer; border-radius:999px; white-space:nowrap;
+            transition:background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .tab-btn:hover { background:rgb(239,246,255); color:var(--accent-dark); border-color:rgb(147,197,253); transform:translateY(-1px); }
+        .tab-btn.active { color:rgb(255,255,255); border-color:transparent; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); box-shadow:0 6px 16px rgba(37,99,235,0.18); }
+        .tab-content { display:none; padding:clamp(16px,3vw,30px) clamp(12px,4vw,5%); }
+        .tab-content.active { display:block; }
+
+        .section-title { font-size:1.2rem; color:var(--primary); margin-bottom:18px; font-weight:700; }
+        .product-row {
+            background:linear-gradient(180deg,rgb(255,255,255),rgb(248,250,252)); border:1px solid rgb(226,232,240); border-radius:14px; padding:16px 18px;
+            display:flex; align-items:center; gap:14px; margin-bottom:10px;
+            box-shadow:0 10px 24px rgba(15,23,42,0.06); flex-wrap:wrap;
+        }
+        .product-row img { width:54px; height:54px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+        .product-row-info { flex:1; }
+        .product-row-info p { font-size:0.82rem; color:rgb(100,116,139); }
+        .avail-badge { padding:4px 12px; border-radius:20px; font-size:0.82rem; font-weight:bold; }
+        .avail-badge.yes { background:rgb(232,245,233); color:rgb(46,125,50); }
+        .avail-badge.no  { background:rgb(255,235,238); color:var(--red); }
+        .toggle-btn {
+            padding:8px 14px; border:none; border-radius:999px; cursor:pointer;
+            font-weight:bold; font-size:0.85rem; transition:background 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .toggle-btn.make-unavail { background:rgb(255,235,238); color:var(--red); }
+        .toggle-btn.make-avail   { background:rgb(232,245,233); color:rgb(46,125,50); }
+        .toggle-btn:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(15,23,42,0.08); }
+
+        .reset-row {
+            background:linear-gradient(180deg,rgb(255,255,255),rgb(248,250,252)); border:1px solid rgb(226,232,240); border-radius:14px; padding:16px 18px;
+            margin-bottom:10px; box-shadow:0 10px 24px rgba(15,23,42,0.06);
+        }
+        .reset-row h4 { margin-bottom:4px; }
+        .reset-row p  { font-size:0.85rem; color:rgb(100,116,139); margin-bottom:10px; }
+        .reset-row .status-badge {
+            display:inline-block; padding:3px 10px; border-radius:20px;
+            font-size:0.8rem; font-weight:bold; margin-bottom:10px;
+        }
+        .status-badge.pending  { background:rgb(255,248,225); color:rgb(245,127,23); }
+        .status-badge.approved { background:rgb(232,245,233); color:rgb(46,125,50); }
+        .status-badge.rejected { background:rgb(255,235,238); color:var(--red); }
+        .approve-form { display:flex; gap:8px; flex-wrap:wrap; }
+        .approve-form input {
+            flex:1; min-width:160px; padding:8px 12px; border:1px solid rgb(204,204,204);
+            border-radius:6px; font-size:0.9rem;
+        }
+        .approve-form button {
+            padding:8px 16px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:rgb(255,255,255);
+            border:none; border-radius:6px; cursor:pointer; font-weight:bold;
+        }
+        .approve-form button:hover { opacity:0.9; }
+        .empty-msg { color:rgb(153,153,153); font-style:italic; padding:20px 0; }
+
+        .add-product-form {
+            background:linear-gradient(180deg,rgb(255,255,255),rgb(248,250,252)); border:1px solid rgb(226,232,240); border-radius:16px; padding:clamp(14px,2vw,20px);
+            box-shadow:0 12px 28px rgba(15,23,42,0.07); margin-bottom:10px;
+            display:flex; flex-direction:column; gap:10px;
+        }
+        .form-row { display:flex; gap:10px; flex-wrap:wrap; }
+        .form-row input, .form-row select {
+            flex:1; min-width:min(160px,100%); padding:10px 12px;
+            border:1px solid rgb(204,204,204); border-radius:7px; font-size:0.9rem; color:var(--text);
+        }
+        .add-product-form textarea {
+            padding:10px 12px; border:1px solid rgb(204,204,204); border-radius:7px;
+            font-size:0.9rem; font-family:inherit; resize:vertical;
+        }
+        .add-product-form input:focus,
+        .add-product-form select:focus,
+        .add-product-form textarea:focus { outline:none; border-color:var(--accent); }
+        .add-product-form > button {
+            padding:11px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:rgb(255,255,255);
+            border:none; border-radius:8px; font-weight:bold;
+            font-size:1rem; cursor:pointer; transition:all 0.2s;
+            box-shadow:0 3px 10px rgba(46,204,113,0.25);
+        }
+        .add-product-form > button:hover { opacity:0.9; transform:translateY(-1px); }
+        .batch-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
+        .product-draft-list { display:flex; flex-direction:column; gap:14px; }
+        .product-draft-card {
+            background:rgb(255,255,255); border:1px solid rgb(226,232,240); border-radius:14px;
+            padding:16px; box-shadow:0 8px 18px rgba(15,23,42,0.05);
+        }
+        .product-draft-head {
+            display:flex; align-items:center; justify-content:space-between; gap:10px;
+            margin-bottom:12px; flex-wrap:wrap;
+        }
+        .product-draft-head h4 { font-size:0.98rem; color:var(--primary); }
+        .draft-note { font-size:0.82rem; color:rgb(100,116,139); margin-bottom:4px; }
+        .btn-secondary {
+            padding:10px 16px; background:rgb(239,246,255); color:rgb(21,101,192);
+            border:none; border-radius:999px; cursor:pointer; font-weight:bold; font-size:0.88rem;
+        }
+        .btn-secondary:hover { background:rgb(219,234,254); transform:translateY(-1px); }
+
+        .users-table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .users-table {
+            width:100%; min-width:520px; border-collapse:collapse; background:var(--card); border:1px solid rgb(226,232,240);
+            border-radius:14px; overflow:hidden; box-shadow:0 12px 28px rgba(15,23,42,0.06);
+        }
+        .users-table th {
+            background:linear-gradient(135deg,rgb(15,23,42),rgb(37,99,235)); color:rgb(255,255,255);
+            padding:12px 14px; text-align:left; font-size:0.88rem;
+        }
+        .users-table td { padding:11px 14px; font-size:0.88rem; border-bottom:1px solid rgb(240,240,240); }
+        .users-table tr:last-child td { border-bottom:none; }
+        .users-table tr:hover td { background:rgb(239,246,255); }
+
+        /* Admin accounts tab */
+        .admin-row {
+            background:linear-gradient(180deg,rgb(255,255,255),rgb(248,250,252)); border:1px solid rgb(226,232,240); border-radius:14px; padding:14px 18px;
+            display:flex; align-items:center; gap:14px; margin-bottom:10px;
+            box-shadow:0 10px 24px rgba(15,23,42,0.06); flex-wrap:wrap;
+        }
+        .admin-row-info { flex:1; }
+        .admin-row-info p { font-size:0.82rem; color:rgb(100,116,139); }
+        .admin-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .btn-approve { padding:8px 14px; background:rgb(232,245,233); color:rgb(46,125,50); border:none; border-radius:999px; cursor:pointer; font-weight:bold; font-size:0.85rem; }
+        .btn-reject  { padding:8px 14px; background:rgb(239,246,255); color:rgb(21,101,192); border:none; border-radius:999px; cursor:pointer; font-weight:bold; font-size:0.85rem; }
+        .btn-remove  { padding:8px 14px; background:rgb(255,235,238); color:var(--red); border:none; border-radius:999px; cursor:pointer; font-weight:bold; font-size:0.85rem; }
+        .btn-approve:hover, .btn-reject:hover, .btn-remove:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(15,23,42,0.08); }
+        .role-badge {
+            padding:3px 10px; border-radius:20px; font-size:0.78rem; font-weight:bold;
+            background:rgb(227,242,253); color:rgb(21,101,192);
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width:600px) {
+            .product-row { flex-direction:column; align-items:flex-start; }
+            .product-row img { width:100%; height:160px; border-radius:8px; }
+            .admin-actions { flex-wrap:wrap; }
+            .approve-form { flex-direction:column; }
+            .approve-form input { min-width:unset; }
+            .price-edit-wrap { flex-wrap:wrap; }
+        }
+        @media (min-width:1400px) {
+            .admin-nav, .admin-tabs { padding-left:8%; padding-right:8%; }
+            .tab-content { padding-left:8%; padding-right:8%; }
+        }
+        /* Dark mode */
+        @media (prefers-color-scheme:dark) {
+            :root { --bg:rgb(245,246,248); --card:rgb(255,255,255); --text:rgb(15,23,42); }
+            .admin-nav { background:linear-gradient(135deg,rgb(15,23,42),rgb(37,99,235)); }
+            .admin-tabs { background:rgb(255,255,255); }
+            .auth-card input, .form-row input, .form-row select,
+            .add-product-form textarea, .approve-form input,
+            .img-input-row input, .product-search-wrap input,
+            .price-edit-wrap input { background:var(--input-bg); border-color:var(--input-border); color:var(--text); }
+            .users-table th { background:linear-gradient(135deg,rgb(15,23,42),rgb(37,99,235)); }
+            .users-table td { border-bottom-color:rgb(226,232,240); }
+            .users-table tr:hover td { background:rgb(239,246,255); }
+        }
+        /* Image input list */
+        .img-input-list { display:flex; flex-direction:column; gap:8px; }
+        .img-input-row { display:flex; gap:8px; align-items:center; }
+        .img-input-row input { flex:1; padding:9px 12px; border:1px solid rgb(204,204,204); border-radius:7px; font-size:0.9rem; }
+        .img-input-row input:focus { outline:none; border-color:var(--accent); }
+        .btn-rm-img { background:rgb(255,235,238); color:var(--red); border:none; border-radius:999px; padding:7px 10px; cursor:pointer; font-size:1rem; flex-shrink:0; }
+        .btn-add-img { background:rgb(239,246,255); color:rgb(21,101,192); border:none; border-radius:999px; padding:8px 14px; cursor:pointer; font-size:0.88rem; font-weight:bold; align-self:flex-start; }
+        /* Thumbnail strip in product row */
+        .thumb-strip { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+        .thumb-strip img { width:36px; height:36px; object-fit:cover; border-radius:5px; border:1px solid rgb(224,224,224); }
+
+        /* Product search bar */
+        .product-search-wrap { display:flex; gap:10px; margin-bottom:16px; }
+        .product-search-wrap input {
+            flex:1; padding:10px 14px; border:1px solid rgb(204,204,204); border-radius:8px;
+            font-size:0.95rem; outline:none;
+        }
+        .product-search-wrap input:focus { border-color:var(--accent); }
+        .product-search-wrap button {
+            padding:10px 18px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:rgb(255,255,255);
+            border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:0.9rem;
+        }
+        .product-search-wrap button:hover { opacity:0.9; transform:translateY(-1px); }
+
+        /* Price change inline form */
+        .price-edit-wrap { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+        .price-edit-wrap input {
+            width:110px; padding:6px 10px; border:1px solid rgb(204,204,204); border-radius:6px; font-size:0.88rem;
+        }
+        .price-edit-wrap input:focus { outline:none; border-color:var(--accent); }
+        .btn-save-price {
+            padding:6px 12px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:rgb(255,255,255);
+            border:none; border-radius:6px; cursor:pointer; font-size:0.82rem; font-weight:bold;
+        }
+        .btn-save-price:hover { opacity:0.9; transform:translateY(-1px); }
+        .price-tag { font-size:0.88rem; }
+        .price-tag .was { color:rgb(153,153,153); text-decoration:line-through; margin-right:4px; }
+        .price-tag .now { color:var(--accent); font-weight:bold; }
+        .price-tag .disc { background:rgb(255,243,224); color:rgb(230,81,0); border-radius:10px; padding:1px 7px; font-size:0.78rem; font-weight:bold; margin-left:4px; }
+
+        /* Live badges on tabs */
+        .tab-badge {
+            display:inline-block; background:rgb(229,57,53); color:rgb(255,255,255);
+            border-radius:10px; padding:1px 7px; font-size:0.72rem;
+            font-weight:bold; margin-left:5px; vertical-align:middle;
+        }
+        /* Live dot in nav */
+        .live-dot {
+            display:inline-block; width:8px; height:8px; border-radius:50%;
+            background:rgb(76,175,80); margin-right:6px; vertical-align:middle;
+            animation:livePulse 1.5s infinite;
+        }
+        @keyframes livePulse {
+            0%,100%{opacity:1;transform:scale(1);}
+            50%{opacity:0.35;transform:scale(0.65);}
+        }
+        /* Activity log action colours */
+        .act-login        { background:rgb(232,245,233); color:rgb(46,125,50); }
+        .act-logout       { background:rgb(255,243,224); color:rgb(230,81,0); }
+        .act-signup       { background:rgb(227,242,253); color:rgb(21,101,192); }
+        .act-order_placed { background:rgb(243,229,245); color:rgb(106,27,154); }
+        .act-message_sent { background:rgb(224,247,250); color:rgb(0,105,92); }
+        .act-return_request { background:rgb(255,235,238); color:rgb(198,40,40); }
+    </style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="authScreen">
+    <div class="auth-card">
+        <h2>🔐 Admin Portal</h2>
+        <p class="sub">G69 Kenya — Staff Access Only</p>
+
+        <!-- Login form -->
+        <div id="loginForm">
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button class="btn-primary" onclick="adminLogin()">Login</button>
+            <p class="auth-msg err" id="loginError"></p>
+            <button class="btn-link" onclick="showSignup()">Request Admin Access</button>
+        </div>
+
+        <!-- Signup form -->
+        <div id="signupForm" style="display:none;">
+            <input type="text" id="signupUsername" placeholder="Choose a username">
+            <input type="password" id="signupPassword" placeholder="Choose a password (min 6 chars)">
+            <input type="email" id="signupEmail" placeholder="Your email address">
+            <input type="tel" id="signupPhone" placeholder="Your phone e.g. 0712345678">
+            <button class="btn-primary" onclick="adminSignup()">Submit Request</button>
+            <p class="auth-msg err" id="signupMsg"></p>
+            <button class="btn-link" onclick="showLogin()">← Back to Login</button>
+        </div>
+
+        <!-- Success screen -->
+        <div id="signupSuccess" style="display:none;">
+            <div style="font-size:3rem;margin-bottom:12px;">✅</div>
+            <h3 style="color:var(--primary);margin-bottom:10px;">Request Submitted!</h3>
+            <p style="color:rgb(85,85,85);font-size:0.92rem;margin-bottom:24px;line-height:1.6;">
+                Your admin access request has been sent.<br>
+                A superadmin will review and approve your account.<br>
+                Once approved, you can log in with your credentials.
+            </p>
+            <button class="btn-primary" onclick="showLogin()">← Go to Login</button>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+    <nav class="admin-nav">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <h1>🌿 G69 Kenya — Admin</h1>
+            <span id="navUsername"></span>
+        </div>
+        <button onclick="adminLogout()">Logout</button>
+    </nav>
+    <div class="admin-tabs" id="adminTabs">
+        <!-- Shared tabs (admin + superadmin) -->
+        <button class="tab-btn admin-only active" data-tab="products" onclick="switchTab('products')">&#128230; Products</button>
+        <button class="tab-btn admin-only" data-tab="orders" onclick="switchTab('orders')">&#128722; Orders <span class="tab-badge" id="badge-orders" style="display:none"></span></button>
+        <button class="tab-btn admin-only" data-tab="messages" onclick="switchTab('messages')">&#128172; Messages <span class="tab-badge" id="badge-messages" style="display:none"></span></button>
+        <button class="tab-btn admin-only" data-tab="returns" onclick="switchTab('returns')">&#8617; Returns <span class="tab-badge" id="badge-returns" style="display:none"></span></button>
+        <!-- Superadmin-only tabs -->
+        <button class="tab-btn superadmin-only" data-tab="users" style="display:none" onclick="switchTab('users')">&#128101; Users</button>
+        <button class="tab-btn superadmin-only" data-tab="resets" style="display:none" onclick="switchTab('resets')">&#128273; Password Resets</button>
+        <button class="tab-btn superadmin-only" data-tab="activity" style="display:none" onclick="switchTab('activity')">&#128202; Activity <span class="tab-badge" id="badge-activity" style="display:none"></span></button>
+        <button class="tab-btn superadmin-only" data-tab="admins" style="display:none" onclick="switchTab('admins')">&#128737; Admin Accounts</button>
+    </div>
+
+    <!-- Products Tab (admin) -->
+    <div class="tab-content active" id="tab-products">
+        <div id="addProductSection">
+        <p class="section-title">Add New Product</p>
+        <div class="add-product-form">
+            <p class="draft-note">You can prepare multiple products at once. Each product can include multiple image URLs.</p>
+            <div class="product-draft-list" id="productDraftList"></div>
+            <div class="batch-toolbar">
+                <button class="btn-secondary" onclick="addProductDraft()">&#43; Add Another Product</button>
+                <button onclick="addProduct()">&#43; Add All Products</button>
+            </div>
+            <p id="addProductMsg" style="margin-top:8px;font-size:0.88rem;"></p>
+        </div>
+        </div>
+        <p class="section-title" style="margin-top:28px;">All Products</p>
+        <div class="product-search-wrap">
+            <input type="text" id="productSearch" placeholder="🔍 Search products by name or category..." oninput="filterProducts()">
+            <button onclick="filterProducts()">Search</button>
+        </div>
+        <div id="adminProductList"></div>
+    </div>
+
+    <!-- Orders Tab (admin + superadmin) -->
+    <div class="tab-content" id="tab-orders">
+        <p class="section-title">Orders</p>
+        <div id="orderList"></div>
+    </div>
+
+    <!-- Messages Tab (admin) -->
+    <div class="tab-content" id="tab-messages">
+        <p class="section-title">User Messages</p>
+        <div id="messageList"></div>
+    </div>
+
+    <!-- Return Requests Tab (admin) -->
+    <div class="tab-content" id="tab-returns">
+        <p class="section-title">Product Return Requests</p>
+        <div id="returnList"></div>
+    </div>
+
+    <!-- Users Tab (superadmin) -->
+    <div class="tab-content" id="tab-users">
+        <p class="section-title">Registered Users</p>
+        <div id="userList"></div>
+    </div>
+
+    <!-- Password Resets Tab (superadmin) -->
+    <div class="tab-content" id="tab-resets">
+        <p class="section-title">Password Reset Requests</p>
+        <div id="resetList"></div>
+    </div>
+
+    <!-- Login Activity Tab (superadmin) -->
+    <div class="tab-content" id="tab-activity">
+        <p class="section-title"><span class="live-dot"></span>User Activity <span style="font-size:0.82rem;color:rgb(119,119,119);font-weight:400;">— live, updates every 15s</span></p>
+        <div id="activityList"></div>
+    </div>
+
+    <!-- Admin Accounts Tab (superadmin) -->
+    <div class="tab-content" id="tab-admins">
+        <p class="section-title">Admin Accounts <span style="font-size:0.85rem;color:rgb(119,119,119);font-weight:400;">(max 5 approved)</span></p>
+        <div id="adminList"></div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_SESSION_KEY = 'g69-admin-session';
+    let currentAdmin = null;
+    let autoRefreshTimer = null;
+    let prevCounts = { messages: 0, orders: 0, returns: 0, activity: 0 };
+    let productDraftCounter = 0;
+
+    // Wrapper that always sends X-Requested-With for CSRF protection
+    function apiFetch(url, opts = {}) {
+        opts.headers = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, opts.headers || {});
+        return fetch(url, opts);
+    }
+
+    function escHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[ch]));
+    }
+
+    function escAttr(value) {
+        return escHtml(value);
+    }
+
+    // ── Auth ──
+    function showSignup() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('signupSuccess').style.display = 'none';
+        document.getElementById('signupForm').style.display = 'block';
+    }
+    function showLogin() {
+        document.getElementById('signupForm').style.display = 'none';
+        document.getElementById('signupSuccess').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'block';
+    }
+
+    function saveAdminSession(admin) {
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(admin));
+    }
+
+    function clearAdminSession() {
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+
+    function enterAdminPortal(admin) {
+        currentAdmin = admin;
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('navUsername').textContent = `(${admin.username} â€” ${admin.role})`;
+        applyRolePermissions(admin.role);
+        ensureAtLeastOneDraft();
+        loadAdminProducts();
+        startPolling();
+    }
+
+    function restoreAdminSession() {
+        try {
+            const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+            if (!raw) {
+                ensureAtLeastOneDraft();
+                return;
+            }
+            const saved = JSON.parse(raw);
+            if (!saved?.username || !saved?.role) {
+                clearAdminSession();
+                ensureAtLeastOneDraft();
+                return;
+            }
+            enterAdminPortal(saved);
+        } catch (_) {
+            clearAdminSession();
+            ensureAtLeastOneDraft();
+        }
+    }
+
+    // ── Live polling: refresh active tab + update badges every 15s ──
+    function startPolling() {
+        stopPolling();
+        autoRefreshTimer = setInterval(() => {
+            refreshActiveTab();
+            updateBadges();
+        }, 15000);
+        updateBadges(); // immediate first run
+    }
+
+    function stopPolling() {
+        if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+    }
+
+    function refreshActiveTab() {
+        const active = document.querySelector('.tab-btn.active');
+        if (!active) return;
+        const tab = active.dataset.tab;
+        if (tab === 'orders')   loadOrders();
+        if (tab === 'messages') loadMessages();
+        if (tab === 'returns')  loadReturnRequests();
+        if (tab === 'activity') loadLoginActivity();
+        if (tab === 'users')    loadUsers();
+        if (tab === 'resets')   loadResetRequests();
+    }
+
+    function updateBadges() {
+        if (!currentAdmin) return;
+        apiFetch(`/api/admin/counts?username=${currentAdmin.username}`)
+            .then(r => r.json())
+            .then(c => {
+                setBadge('badge-orders',   c.orders,   prevCounts.orders);
+                setBadge('badge-messages', c.messages, prevCounts.messages);
+                setBadge('badge-returns',  c.returns,  prevCounts.returns);
+                prevCounts = { ...prevCounts, ...c };
+            }).catch(() => {});
+        // activity badge: superadmin only
+        if (currentAdmin.role === 'superadmin') {
+            apiFetch(`/api/admin/login-activity?username=${currentAdmin.username}`)
+                .then(r => r.json())
+                .then(logs => {
+                    const n = logs.length;
+                    setBadge('badge-activity', n, prevCounts.activity);
+                    prevCounts.activity = n;
+                }).catch(() => {});
+        }
+    }
+
+    function setBadge(id, count, prev) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (count > 0) {
+            el.textContent = count;
+            el.style.display = 'inline-block';
+            // flash if count grew
+            if (count > prev) {
+                el.style.animation = 'none';
+                el.offsetHeight; // reflow
+                el.style.animation = '';
+            }
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
+    function adminLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = '';
+        if (!username || !password) { errEl.textContent = 'Enter username and password.'; return; }
+        apiFetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) { errEl.textContent = data.error || 'Login failed.'; return; }
+            const admin = { username: data.username, role: data.role };
+            saveAdminSession(admin);
+            enterAdminPortal(admin);
+            document.getElementById('navUsername').textContent = `(${data.username} — ${data.role})`;
+        })
+        .catch(() => { errEl.textContent = 'Network error. Check your connection and try again.'; });
+    }
+
+    function adminSignup() {
+        const username = document.getElementById('signupUsername').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const email    = document.getElementById('signupEmail').value.trim();
+        const phone    = document.getElementById('signupPhone').value.trim();
+        const msgEl = document.getElementById('signupMsg');
+        msgEl.className = 'auth-msg err';
+        msgEl.textContent = '';
+        if (!username || !password || !email || !phone) { msgEl.textContent = 'All fields required.'; return; }
+        apiFetch('/api/admin/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, email, phone })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) { msgEl.textContent = data.error || 'Signup failed.'; return; }
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPhone').value = '';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('signupSuccess').style.display = 'block';
+        })
+        .catch(() => { msgEl.textContent = 'Network error. Check your connection and try again.'; });
+    }
+
+    ['loginPassword'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+    });
+
+    function adminLogout() {
+        clearAdminSession();
+        currentAdmin = null;
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginError').textContent = '';
+        stopPolling();
+        showLogin();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.tab-btn[data-tab="products"]').classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-products').classList.add('active');
+        ['badge-orders','badge-messages','badge-returns','badge-activity'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        prevCounts = { messages:0, orders:0, returns:0, activity:0 };
+        document.getElementById('addProductMsg').textContent = '';
+        document.getElementById('productDraftList').innerHTML = '';
+        productDraftCounter = 0;
+        ensureAtLeastOneDraft();
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        if (tab === 'users')    loadUsers();
+        if (tab === 'resets')   loadResetRequests();
+        if (tab === 'returns')  loadReturnRequests();
+        if (tab === 'admins')   loadAdminAccounts();
+        if (tab === 'orders')   loadOrders();
+        if (tab === 'messages') loadMessages();
+        if (tab === 'activity') loadLoginActivity();
+    }
+
+    // ── Privilege matrix ──
+    // SUPERADMIN : all tabs + delete products, update prices, cancel orders,
+    //              delete messages, approve/reject returns, manage admin accounts,
+    //              view users/login activity, handle password resets
+    // ADMIN      : products (add/edit/toggle only), orders (confirm/schedule/note),
+    //              messages (view/reply), returns (view only)
+    function applyRolePermissions(role) {
+        const isSuperadmin = role === 'superadmin';
+        document.querySelectorAll('.superadmin-only').forEach(el => {
+            el.style.display = isSuperadmin ? 'inline-block' : 'none';
+        });
+        // nav badge colour: gold for superadmin, default for admin
+        document.getElementById('navUsername').style.color = isSuperadmin ? 'rgb(245,200,66)' : 'rgba(255,255,255,0.75)';
+    }
+
+    // ── Users ──
+    function loadUsers() {
+        apiFetch(`/api/admin/users?username=${currentAdmin.username}`).then(r => r.json()).then(users => {
+            const el = document.getElementById('userList');
+            if (!users.length) { el.innerHTML = '<p class="empty-msg">No registered users yet.</p>'; return; }
+            el.innerHTML = `
+                <div class="users-table-wrap">
+                <table class="users-table">
+                    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead>
+                    <tbody>${users.map((u,i) => `
+                        <tr>
+                            <td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${u.phone}</td>
+                            <td>${new Date(u.createdAt).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+                </div>
+                <p style="font-size:0.85rem;color:rgb(100,116,139);margin-top:10px;">Total: ${users.length} user${users.length!==1?'s':''}</p>`;
+        });
+    }
+
+    // ── Products ──
+    let allAdminProducts = [];
+
+    function filterProducts() {
+        const q = document.getElementById('productSearch').value.trim().toLowerCase();
+        const filtered = q
+            ? allAdminProducts.filter(p => p.name.toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q))
+            : allAdminProducts;
+        renderProductList(filtered);
+    }
+
+    function buildDraftMarkup(id) {
+        return `
+            <div class="product-draft-card" id="draft-${id}">
+                <div class="product-draft-head">
+                    <h4>Product Draft ${id}</h4>
+                    <button type="button" class="btn-rm-img" onclick="removeProductDraft(${id})" title="Remove product draft">&#10005;</button>
+                </div>
+                <div class="form-row">
+                    <input type="text" id="pName-${id}" placeholder="Product name">
+                    <input type="number" id="pPrice-${id}" placeholder="Price in KSh" min="1">
+                    <select id="pCategory-${id}">
+                        <option value="i.t hardware part">I.T Hardware</option>
+                        <option value="electronics hardware part">Electronics</option>
+                    </select>
+                </div>
+                <p class="draft-note">Superadmins and admins can add multiple products, with image URLs and local image uploads for each product.</p>
+                <div class="img-input-list" id="imgInputList-${id}">
+                    <div class="img-input-row">
+                        <input type="text" placeholder="Image URL 1 (optional)">
+                        <button type="button" class="btn-rm-img" onclick="removeDraftImageInput(this)" title="Remove image">&#10005;</button>
+                    </div>
+                </div>
+                <div class="batch-toolbar">
+                    <button type="button" class="btn-add-img" onclick="addDraftImageInput(${id})">&#43; Add Image URL</button>
+                    <label class="btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;">
+                        Upload from device
+                        <input type="file" id="pFiles-${id}" accept="image/*" multiple style="display:none" onchange="handleDraftFiles(${id}, this.files)">
+                    </label>
+                </div>
+                <p class="draft-note" id="pFileMsg-${id}">Upload images from your computer or paste external image links.</p>
+                <textarea id="pFunctions-${id}" rows="3" placeholder="Product functions / features"></textarea>
+                <textarea id="pWarranty-${id}" rows="2" placeholder="Warranty information"></textarea>
+            </div>`;
+    }
+
+    function ensureAtLeastOneDraft() {
+        const list = document.getElementById('productDraftList');
+        if (list && !list.children.length) addProductDraft();
+    }
+
+    function addProductDraft() {
+        const list = document.getElementById('productDraftList');
+        productDraftCounter += 1;
+        list.insertAdjacentHTML('beforeend', buildDraftMarkup(productDraftCounter));
+    }
+
+    function removeProductDraft(id) {
+        const list = document.getElementById('productDraftList');
+        const card = document.getElementById(`draft-${id}`);
+        if (!card) return;
+        if (list.children.length === 1) {
+            card.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(field => { field.value = ''; });
+            const select = card.querySelector('select');
+            if (select) select.selectedIndex = 0;
+            const msg = document.getElementById(`pFileMsg-${id}`);
+            if (msg) msg.textContent = 'Upload images from your computer or paste external image links.';
+            const imgList = document.getElementById(`imgInputList-${id}`);
+            imgList.innerHTML = `
+                <div class="img-input-row">
+                    <input type="text" placeholder="Image URL 1 (optional)">
+                    <button type="button" class="btn-rm-img" onclick="removeDraftImageInput(this)" title="Remove image">&#10005;</button>
+                </div>`;
+            return;
+        }
+        card.remove();
+    }
+
+    function addDraftImageInput(id, value = '') {
+        const list = document.getElementById(`imgInputList-${id}`);
+        if (!list) return;
+        if (list.children.length >= 10) { alert('Maximum 10 images allowed per product.'); return; }
+        const next = list.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'img-input-row';
+        row.innerHTML = `<input type="text" placeholder="Image URL ${next} (optional)" value="${escAttr(value)}"><button type="button" class="btn-rm-img" onclick="removeDraftImageInput(this)" title="Remove image">&#10005;</button>`;
+        list.appendChild(row);
+    }
+
+    function removeDraftImageInput(btn) {
+        const list = btn.parentElement.parentElement;
+        if (list.children.length === 1) {
+            btn.previousElementSibling.value = '';
+            return;
+        }
+        btn.parentElement.remove();
+    }
+
+    function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function handleDraftFiles(id, files) {
+        const msg = document.getElementById(`pFileMsg-${id}`);
+        const picked = Array.from(files || []).filter(file => file.type.startsWith('image/'));
+        if (!picked.length) {
+            msg.textContent = 'Choose one or more image files.';
+            msg.style.color = 'rgb(229,57,53)';
+            return;
+        }
+        msg.textContent = `Processing ${picked.length} image${picked.length !== 1 ? 's' : ''}...`;
+        msg.style.color = 'rgb(21,101,192)';
+        try {
+            for (const file of picked) {
+                const dataUrl = await fileToDataUrl(file);
+                addDraftImageInput(id, dataUrl);
+            }
+            msg.textContent = `Added ${picked.length} local image${picked.length !== 1 ? 's' : ''}.`;
+            msg.style.color = 'rgb(46,125,50)';
+            document.getElementById(`pFiles-${id}`).value = '';
+        } catch (error) {
+            msg.textContent = error.message || 'Failed to process selected images.';
+            msg.style.color = 'rgb(229,57,53)';
+        }
+    }
+
+    function collectDraftProduct(card) {
+        const id = card.id.replace('draft-', '');
+        return {
+            id,
+            name: document.getElementById(`pName-${id}`).value.trim(),
+            price: Number(document.getElementById(`pPrice-${id}`).value),
+            category: document.getElementById(`pCategory-${id}`).value,
+            images: Array.from(card.querySelectorAll('.img-input-list input')).map(input => input.value.trim()).filter(Boolean),
+            functions: document.getElementById(`pFunctions-${id}`).value.trim(),
+            warranty: document.getElementById(`pWarranty-${id}`).value.trim()
+        };
+    }
+
+    function addProduct() {
+        const name      = document.getElementById('pName').value.trim();
+        const price     = Number(document.getElementById('pPrice').value);
+        const category  = document.getElementById('pCategory').value;
+        const images    = Array.from(document.querySelectorAll('#imgInputList input')).map(i => i.value.trim()).filter(Boolean);
+        const functions = document.getElementById('pFunctions').value.trim();
+        const warranty  = document.getElementById('pWarranty').value.trim();
+        const msg       = document.getElementById('addProductMsg');
+        if (!name || !price || !functions || !warranty) {
+            msg.style.color = 'rgb(229,57,53)'; msg.textContent = 'Please fill in all required fields.'; return;
+        }
+        apiFetch('/api/admin/add-product', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, price, category, images, functions, warranty, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { msg.style.color='rgb(229,57,53)'; msg.textContent = data.error || 'Failed.'; return; }
+            msg.style.color = 'rgb(46,125,50)';
+            msg.textContent = `✔ "${name}" added successfully.`;
+            ['pName','pPrice','pFunctions','pWarranty'].forEach(id => document.getElementById(id).value = '');
+            document.querySelectorAll('#imgInputList input').forEach((inp, i) => { if (i === 0) inp.value = ''; else inp.parentElement.remove(); });
+            loadAdminProducts();
+        });
+    }
+
+    function loadAdminProducts() {
+        apiFetch(`/api/admin/products?username=${currentAdmin.username}`).then(r => r.json()).then(products => {
+            allAdminProducts = products;
+            filterProducts();
+        });
+    }
+
+    function renderProductList(products) {
+        const isSuperadmin = currentAdmin && currentAdmin.role === 'superadmin';
+        document.getElementById('adminProductList').innerHTML = products.length
+            ? products.map(p => {
+                const imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+                const thumbs = imgs.length > 1
+                    ? `<div class="thumb-strip">${imgs.map(u => `<img src="${u}" alt="">`).join('')}</div>`
+                    : '';
+                const safeN = p.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+                const hasDiscount = p.originalPrice && p.originalPrice > p.price;
+                const pct = hasDiscount ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+                const priceHTML = hasDiscount
+                    ? `<span class="price-tag"><span class="was">KSh ${Number(p.originalPrice).toLocaleString()}</span><span class="now">KSh ${Number(p.price).toLocaleString()}</span><span class="disc">-${pct}%</span></span>`
+                    : `<span class="price-tag"><span class="now">KSh ${Number(p.price).toLocaleString()}</span></span>`;
+
+                // ── Edit form ──
+                // Admin    : category, functions, warranty only (no price)
+                // Superadmin: all fields including price
+                const editHTML = `
+                    <div class="edit-product-wrap" id="edit-${CSS.escape(p.name)}" style="display:none;margin-top:8px;">
+                        <div class="form-row" style="margin-bottom:6px;">
+                            ${isSuperadmin ? `<input type="number" id="ep-price-${CSS.escape(p.name)}" placeholder="New price (KSh)" min="1" value="${p.price}">` : ''}
+                            <select id="ep-cat-${CSS.escape(p.name)}">
+                                <option value="i.t hardware part" ${p.category==='i.t hardware part'?'selected':''}>I.T Hardware</option>
+                                <option value="electronics hardware part" ${p.category==='electronics hardware part'?'selected':''}>Electronics</option>
+                            </select>
+                        </div>
+                        <textarea id="ep-fn-${CSS.escape(p.name)}" rows="2" placeholder="Functions" style="width:100%;padding:8px 10px;border:1px solid rgb(148,163,184);border-radius:10px;font-size:0.85rem;margin-bottom:6px;background:rgb(248,251,255);color:rgb(15,23,42);">${p.functions||''}</textarea>
+                        <textarea id="ep-wt-${CSS.escape(p.name)}" rows="2" placeholder="Warranty" style="width:100%;padding:8px 10px;border:1px solid rgb(148,163,184);border-radius:10px;font-size:0.85rem;margin-bottom:6px;background:rgb(248,251,255);color:rgb(15,23,42);">${p.warranty||''}</textarea>
+                        <button class="btn-save-price" onclick="saveProductEdit('${safeN}')">&#128190; Save Changes</button>
+                    </div>
+                    <button class="toggle-btn make-avail" style="margin-top:6px;font-size:0.8rem;" onclick="toggleEditForm('${safeN}')">&#9998; Edit Details</button>`;
+
+                // ── Superadmin: price update + delete ──
+                const superAdminHTML = isSuperadmin ? `
+                    <div class="price-edit-wrap" style="margin-top:6px;">
+                        <input type="number" id="np-${CSS.escape(p.name)}" placeholder="New price (KSh)" min="1">
+                        <button class="btn-save-price" onclick="savePrice('${safeN}')">💲 Update Price</button>
+                        <button onclick="deleteProduct('${safeN}')" style="padding:6px 12px;background:rgb(255,235,238);color:rgb(229,57,53);border:none;border-radius:999px;cursor:pointer;font-size:0.82rem;font-weight:bold;">🗑 Delete</button>
+                    </div>` : '';
+
+                return `<div class="product-row" id="prow-${CSS.escape(p.name)}">
+                    <img src="${imgs[0] || 'https://via.placeholder.com/54'}" alt="${p.name}">
+                    <div class="product-row-info">
+                        <strong>${p.name}</strong>
+                        <p>${p.category} &mdash; ${imgs.length} image${imgs.length !== 1 ? 's' : ''}</p>
+                        ${priceHTML}
+                        ${editHTML}
+                        ${superAdminHTML}
+                        ${thumbs}
+                    </div>
+                    <span class="avail-badge ${p.available?'yes':'no'}">${p.available?'Available':'Out of Stock'}</span>
+                    <button class="toggle-btn ${p.available?'make-unavail':'make-avail'}"
+                        onclick="toggleAvailability('${safeN}',${!p.available})">
+                        ${p.available?'Mark Out of Stock':'Mark Available'}
+                    </button>
+                </div>`;
+            }).join('')
+            : '<p class="empty-msg">No products match your search.</p>';
+    }
+
+    function toggleEditForm(name) {
+        const el = document.getElementById('edit-' + CSS.escape(name));
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function saveProductEdit(name) {
+        const isSuperadmin = currentAdmin.role === 'superadmin';
+        const priceEl = document.getElementById('ep-price-' + CSS.escape(name));
+        const price   = isSuperadmin ? Number(priceEl?.value) : null;
+        if (isSuperadmin && (!price || price <= 0)) { alert('Enter a valid price.'); return; }
+        const category = document.getElementById('ep-cat-' + CSS.escape(name)).value;
+        const functions= document.getElementById('ep-fn-'  + CSS.escape(name)).value.trim();
+        const warranty = document.getElementById('ep-wt-'  + CSS.escape(name)).value.trim();
+        const fields = { category, functions, warranty };
+        if (isSuperadmin) fields.price = price;
+        apiFetch('/api/admin/edit-product', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, fields, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Edit failed.'); return; }
+            loadAdminProducts();
+        });
+    }
+
+    function deleteProduct(name) {
+        if (!confirm(`Delete "${name}" permanently?`)) return;
+        apiFetch('/api/admin/delete-product', {
+            method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Delete failed.'); return; }
+            loadAdminProducts();
+        });
+    }
+
+    function savePrice(name) {
+        const inputId = 'np-' + CSS.escape(name);
+        const newPrice = Number(document.getElementById(inputId).value);
+        if (!newPrice || newPrice <= 0) { alert('Enter a valid new price.'); return; }
+        apiFetch('/api/admin/update-price', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, newPrice, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Failed to update price.'); return; }
+            document.getElementById(inputId).value = '';
+            loadAdminProducts();
+        });
+    }
+
+    function toggleAvailability(name, available) {
+        apiFetch('/api/admin/availability', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, available, username: currentAdmin.username })
+        }).then(() => loadAdminProducts());
+    }
+
+    // ── Orders ──
+    // Admin    : Pending → Confirmed → Approved → Delivered
+    // Superadmin: all above + Cancelled
+    function loadOrders() {
+        apiFetch(`/api/admin/orders?username=${currentAdmin.username}`).then(r => r.json()).then(orders => {
+            const el = document.getElementById('orderList');
+            const isSuperadmin = currentAdmin.role === 'superadmin';
+            if (!orders.length) { el.innerHTML = '<p class="empty-msg">No orders yet.</p>'; return; }
+            el.innerHTML = orders.map(o => {
+                const statusColor = { pending:'rgb(255,248,225)', confirmed:'rgb(227,242,253)', approved:'rgb(232,245,233)', delivered:'rgb(243,229,245)', cancelled:'rgb(255,235,238)' };
+                const textColor   = { pending:'rgb(245,127,23)', confirmed:'rgb(21,101,192)', approved:'rgb(46,125,50)', delivered:'rgb(106,27,154)', cancelled:'rgb(198,40,40)' };
+                const st = o.status || 'pending';
+                const statusOptions = isSuperadmin
+                    ? ['pending','confirmed','approved','delivered','cancelled']
+                    : ['pending','confirmed','approved','delivered'];
+                return `<div class="reset-row">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                        <strong>Order #${o.id}</strong>
+                        <span style="padding:3px 10px;border-radius:20px;font-size:0.78rem;font-weight:bold;background:${statusColor[st]||'rgb(245,245,245)'};color:${textColor[st]||'rgb(51,51,51)'};">${st.toUpperCase()}</span>
+                        <span style="font-size:0.82rem;color:rgb(119,119,119);">${new Date(o.createdAt).toLocaleString('en-KE')}</span>
+                    </div>
+                    <p style="font-size:0.85rem;"><strong>Customer:</strong> ${escHtml(o.user?.name)} &mdash; ${escHtml(o.user?.email)}</p>
+                    <p style="font-size:0.85rem;"><strong>Pickup:</strong> ${o.pickup||'—'} &nbsp;|&nbsp; <strong>Payment:</strong> ${o.payment||'—'}</p>
+                    <p style="font-size:0.85rem;"><strong>Items:</strong> ${(o.items||[]).map(i=>`${i.name} x${i.qty}`).join(', ')}</p>
+                    <p style="font-size:0.85rem;"><strong>Total:</strong> KSh ${Number(o.total).toLocaleString()}</p>
+                    ${o.deliveryDate ? `<p style="font-size:0.85rem;color:rgb(46,125,50);"><strong>&#128197; Delivery Date:</strong> ${o.deliveryDate}</p>` : ''}
+                    ${o.adminNote ? `<p style="font-size:0.85rem;color:rgb(85,85,85);"><strong>Note:</strong> ${o.adminNote}</p>` : ''}
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+                        <select id="os-${o.id}" style="padding:6px 10px;border:1px solid rgb(204,204,204);border-radius:6px;font-size:0.85rem;">
+                            ${statusOptions.map(s=>`<option value="${s}" ${st===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+                        </select>
+                        <input type="date" id="od-${o.id}" value="${o.deliveryDate||''}" style="padding:6px 10px;border:1px solid rgb(204,204,204);border-radius:6px;font-size:0.85rem;" title="Schedule delivery date">
+                        <input type="text" id="on-${o.id}" value="${o.adminNote||''}" placeholder="Admin note..." style="flex:1;min-width:140px;padding:6px 10px;border:1px solid rgb(204,204,204);border-radius:6px;font-size:0.85rem;">
+                        <button onclick="updateOrder(${o.id})" style="padding:7px 14px;background:var(--accent);color:rgb(255,255,255);border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:0.85rem;">&#128190; Update</button>
+                        ${st === 'cancelled' ? `<button onclick="declineCancellation(${o.id})" style="padding:7px 14px;background:rgb(239,246,255);color:rgb(21,101,192);border:none;border-radius:999px;cursor:pointer;font-weight:bold;font-size:0.85rem;">&#10060; Decline Cancellation</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        });
+    }
+
+    function updateOrder(id) {
+        const status       = document.getElementById('os-' + id).value;
+        const deliveryDate = document.getElementById('od-' + id).value;
+        const adminNote    = document.getElementById('on-' + id).value.trim();
+        apiFetch('/api/admin/order-update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status, deliveryDate, adminNote, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Update failed.'); return; }
+            loadOrders();
+        });
+    }
+
+    function declineCancellation(orderId) {
+        if (!confirm(`Decline cancellation for Order #${orderId}? This reverts it to Pending and notifies the customer.`)) return;
+        apiFetch('/api/admin/cancel-decline', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Failed to decline cancellation.'); return; }
+            loadOrders();
+        });
+    }
+
+    // ── Messages ──
+    // Admin    : view + reply
+    // Superadmin: view + reply + delete
+    function loadMessages() {
+        apiFetch(`/api/admin/messages?username=${currentAdmin.username}`).then(r => r.json()).then(msgs => {
+            const el = document.getElementById('messageList');
+            const isSuperadmin = currentAdmin.role === 'superadmin';
+            if (!msgs.length) { el.innerHTML = '<p class="empty-msg">No messages yet.</p>'; return; }
+            el.innerHTML = msgs.map(m => `
+                <div class="reset-row">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;">
+                        <h4>${m.name} <span style="font-size:0.82rem;color:rgb(119,119,119);font-weight:400;">&mdash; ${m.email}</span></h4>
+                        ${isSuperadmin ? `<button onclick="deleteMessage(${m.id})" style="padding:4px 10px;background:rgb(255,235,238);color:var(--red);border:none;border-radius:999px;cursor:pointer;font-size:0.8rem;font-weight:bold;">&#128465; Delete</button>` : ''}
+                    </div>
+                    <p style="font-size:0.82rem;color:rgb(153,153,153);margin-bottom:6px;">${new Date(m.createdAt).toLocaleString('en-KE')}</p>
+                    <p style="background:rgb(248,250,252);padding:10px 12px;border-radius:12px;border:1px solid rgb(226,232,240);font-size:0.9rem;margin-bottom:10px;line-height:1.55;">${escHtml(m.text)}</p>
+                    ${m.reply ? `<p style="background:rgb(232,245,233);padding:8px 12px;border-radius:6px;font-size:0.88rem;color:rgb(46,125,50);"><strong>&#10004; Reply sent:</strong> ${escHtml(m.reply)}</p>` : `
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="mr-${m.id}" placeholder="Type your reply..." style="flex:1;min-width:180px;padding:8px 12px;border:1px solid rgb(204,204,204);border-radius:6px;font-size:0.9rem;">
+                        <button onclick="sendReply(${m.id})" style="padding:8px 16px;background:var(--accent);color:rgb(255,255,255);border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Send Reply</button>
+                    </div>`}
+                </div>`).join('');
+        });
+    }
+
+    function deleteMessage(id) {
+        if (!confirm('Delete this message permanently?')) return;
+        apiFetch('/api/admin/message-delete', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Delete failed.'); return; }
+            loadMessages();
+        });
+    }
+
+    function sendReply(id) {
+        const reply = document.getElementById('mr-' + id).value.trim();
+        if (!reply) { alert('Enter a reply.'); return; }
+        apiFetch('/api/admin/message-reply', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, reply, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Reply failed.'); return; }
+            loadMessages();
+        });
+    }
+
+    // ── Login Activity (superadmin only) ──
+    function loadLoginActivity() {
+        if (!currentAdmin || currentAdmin.role !== 'superadmin') return;
+        apiFetch(`/api/admin/login-activity?username=${currentAdmin.username}`).then(r => r.json()).then(logs => {
+            const el = document.getElementById('activityList');
+            if (!logs.length) { el.innerHTML = '<p class="empty-msg">No user activity yet.</p>'; return; }
+            const actionLabel = {
+                login:'Login', logout:'Logout', signup:'Sign Up',
+                order_placed:'Order Placed', message_sent:'Message Sent', return_request:'Return Request'
+            };
+            el.innerHTML = `<div class="users-table-wrap"><table class="users-table">
+                <thead><tr><th>#</th><th>User</th><th>Email</th><th>Action</th><th>Detail</th><th>Time</th></tr></thead>
+                <tbody>${logs.map((l,i) => {
+                    const cls = 'act-' + (l.action||'login').replace(/[^a-z_]/g,'');
+                    return `<tr>
+                        <td>${i+1}</td>
+                        <td>${l.name||'—'}</td>
+                        <td>${l.email||'—'}</td>
+                        <td><span style="padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:bold;" class="${cls}">${actionLabel[l.action]||l.action}</span></td>
+                        <td style="font-size:0.82rem;color:rgb(85,85,85);max-width:200px;word-break:break-word;">${l.detail||'—'}</td>
+                        <td style="white-space:nowrap;">${new Date(l.time).toLocaleString('en-KE')}</td>
+                    </tr>`;
+                }).join('')}</tbody>
+            </table></div>`;
+        });
+    }
+
+    // ── Password Resets ──
+    function loadResetRequests() {
+        if (!currentAdmin || currentAdmin.role !== 'superadmin') return;
+        apiFetch(`/api/admin/reset-requests?username=${currentAdmin.username}`).then(r => r.json()).then(requests => {
+            const el = document.getElementById('resetList');
+            if (!requests.length) { el.innerHTML = '<p class="empty-msg">No password reset requests yet.</p>'; return; }
+            el.innerHTML = requests.map(r => `
+                <div class="reset-row">
+                    <h4>${r.name}</h4>
+                    <p>${r.email} &mdash; ${new Date(r.date).toLocaleString('en-KE')}</p>
+                    <span class="status-badge ${r.status}">${r.status.toUpperCase()}</span>
+                    ${r.status==='pending'?`
+                    <div class="approve-form">
+                        <input type="text" id="np-${r.email.replace('@','_')}" placeholder="Set new password">
+                        <button onclick="approveReset('${r.email}')">Approve & Set Password</button>
+                    </div>`:`<p style="color:rgb(46,125,50);font-size:0.85rem;">✔ New password has been set.</p>`}
+                </div>`).join('');
+        });
+    }
+
+    function approveReset(email) {
+        const newPassword = document.getElementById('np-' + email.replace('@','_')).value.trim();
+        if (!newPassword) { alert('Enter a new password.'); return; }
+        apiFetch('/api/admin/reset-approve', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, newPassword, username: currentAdmin.username })
+        }).then(() => { alert('Password reset approved for ' + email); loadResetRequests(); });
+    }
+
+    // ── Return Requests ──
+    function loadReturnRequests() {
+        apiFetch(`/api/admin/return-requests?username=${currentAdmin.username}`).then(r => r.json()).then(requests => {
+            const el = document.getElementById('returnList');
+            const isSuperadmin = currentAdmin && currentAdmin.role === 'superadmin';
+            if (!requests.length) { el.innerHTML = '<p class="empty-msg">No return requests yet.</p>'; return; }
+            el.innerHTML = requests.map(r => `
+                <div class="reset-row">
+                    <h4>${r.product}</h4>
+                    <p><strong>${r.name}</strong> &mdash; ${r.email}</p>
+                    <p style="font-size:0.85rem;color:rgb(85,85,85);margin:4px 0;">Reason: <strong>${escHtml(r.reason)}</strong>${r.customReason?' &mdash; '+escHtml(r.customReason):''}</p>
+                    <p style="font-size:0.82rem;color:rgb(153,153,153);">${new Date(r.date).toLocaleString('en-KE')}</p>
+                    <span class="status-badge ${r.status}">${r.status.toUpperCase()}</span>
+                    ${r.status==='pending' && isSuperadmin ?`
+                    <div style="display:flex;gap:8px;margin-top:10px;">
+                        <button onclick="updateReturn(${r.id},'approved')" style="padding:7px 14px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:white;border:none;border-radius:999px;cursor:pointer;font-weight:bold;">Approve</button>
+                        <button onclick="updateReturn(${r.id},'rejected')" style="padding:7px 14px;background:rgb(255,235,238);color:rgb(198,40,40);border:none;border-radius:999px;cursor:pointer;font-weight:bold;">Reject</button>
+                    </div>`:''}
+                </div>`).join('');
+        });
+    }
+
+    function updateReturn(id, status) {
+        apiFetch('/api/admin/return-update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status, username: currentAdmin.username })
+        }).then(() => loadReturnRequests());
+    }
+
+    // ── Admin Accounts (superadmin only) ──
+    function loadAdminAccounts() {
+        if (!currentAdmin || currentAdmin.role !== 'superadmin') return;
+        apiFetch(`/api/admin/admins?username=${currentAdmin.username}`).then(r => r.json()).then(admins => {
+            const el = document.getElementById('adminList');
+            const approvedCount = admins.filter(a => a.status === 'approved').length;
+            el.innerHTML = `<p style="font-size:0.88rem;color:rgb(85,85,85);margin-bottom:16px;">Approved: ${approvedCount}/5</p>` +
+                admins.map(a => `
+                <div class="admin-row">
+                    <div class="admin-row-info">
+                        <strong>${a.username}</strong>
+                        <span class="role-badge" style="margin-left:8px;">${a.role}</span>
+                        <p>Status: <strong>${a.status}</strong> &mdash; Joined: ${new Date(a.createdAt).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</p>
+                        ${a.email ? `<p>&#9993; ${a.email}${a.phone ? ' &nbsp;|&nbsp; &#128242; ' + a.phone : ''}</p>` : ''}
+                        ${a.status === 'pending' ? '<span style="display:inline-block;background:rgb(239,246,255);color:rgb(21,101,192);padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:bold;margin-top:4px;">&#9203; Awaiting Approval</span>' : ''}
+                    </div>
+                    <div class="admin-actions">
+                        ${a.status==='pending'?`
+                            <button class="btn-approve" onclick="adminAction('${a.username}','approve')">&#10003; Approve</button>
+                            <button class="btn-reject"  onclick="adminAction('${a.username}','reject')">&#10007; Reject</button>`:''}
+                        ${a.role!=='superadmin'?`
+                            <button class="btn-remove" onclick="adminAction('${a.username}','remove')">Remove</button>`:''}
+                    </div>
+                </div>`).join('');
+        });
+    }
+
+    function adminAction(target, action) {
+        const label = action === 'remove' ? `Remove admin "${target}"?` : `${action.charAt(0).toUpperCase()+action.slice(1)} "${target}"?`;
+        if (!confirm(label)) return;
+        apiFetch('/api/admin/approve', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: currentAdmin.username, target, action })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Action failed.'); return; }
+            loadAdminAccounts();
+        });
+    }
+
+    function adminLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = '';
+        if (!username || !password) { errEl.textContent = 'Enter username and password.'; return; }
+        apiFetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) { errEl.textContent = data.error || 'Login failed.'; return; }
+            const admin = { username: data.username, role: data.role };
+            saveAdminSession(admin);
+            enterAdminPortal(admin);
+        })
+        .catch(() => { errEl.textContent = 'Network error. Check your connection and try again.'; });
+    }
+
+    function adminLogout() {
+        clearAdminSession();
+        currentAdmin = null;
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginError').textContent = '';
+        stopPolling();
+        showLogin();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.tab-btn[data-tab="products"]').classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-products').classList.add('active');
+        ['badge-orders','badge-messages','badge-returns','badge-activity'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        prevCounts = { messages:0, orders:0, returns:0, activity:0 };
+        document.getElementById('addProductMsg').textContent = '';
+        document.getElementById('productDraftList').innerHTML = '';
+        productDraftCounter = 0;
+        ensureAtLeastOneDraft();
+    }
+
+    async function addProduct() {
+        const msg = document.getElementById('addProductMsg');
+        const drafts = Array.from(document.querySelectorAll('.product-draft-card')).map(collectDraftProduct);
+        const invalid = drafts.find(draft => !draft.name || !draft.price || !draft.functions || !draft.warranty);
+        if (invalid) {
+            msg.style.color = 'rgb(229,57,53)';
+            msg.textContent = `Please complete all required fields in Product Draft ${invalid.id}.`;
+            return;
+        }
+        msg.style.color = 'rgb(21,101,192)';
+        msg.textContent = `Saving ${drafts.length} product${drafts.length !== 1 ? 's' : ''}...`;
+        const createdNames = [];
+        for (const draft of drafts) {
+            const response = await apiFetch('/api/admin/add-product', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...draft, username: currentAdmin.username })
+            });
+            const data = await response.json();
+            if (!data.ok) {
+                msg.style.color = 'rgb(229,57,53)';
+                msg.textContent = data.error || `Failed while adding "${draft.name}".`;
+                return;
+            }
+            createdNames.push(draft.name);
+        }
+        msg.style.color = 'rgb(46,125,50)';
+        msg.textContent = createdNames.length === 1
+            ? `âœ” "${createdNames[0]}" added successfully.`
+            : `âœ” Added ${createdNames.length} products successfully.`;
+        document.getElementById('productDraftList').innerHTML = '';
+        productDraftCounter = 0;
+        ensureAtLeastOneDraft();
+        loadAdminProducts();
+    }
+
+    function renderProductList(products) {
+        const isSuperadmin = currentAdmin && currentAdmin.role === 'superadmin';
+        document.getElementById('adminProductList').innerHTML = products.length
+            ? products.map(p => {
+                const imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+                const thumbs = imgs.length
+                    ? `<div class="thumb-strip">${imgs.map(u => `<img src="${u}" alt="">`).join('')}</div>`
+                    : '';
+                const safeN = p.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+                const hasDiscount = p.originalPrice && p.originalPrice > p.price;
+                const pct = hasDiscount ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+                const priceHTML = hasDiscount
+                    ? `<span class="price-tag"><span class="was">KSh ${Number(p.originalPrice).toLocaleString()}</span><span class="now">KSh ${Number(p.price).toLocaleString()}</span><span class="disc">-${pct}%</span></span>`
+                    : `<span class="price-tag"><span class="now">KSh ${Number(p.price).toLocaleString()}</span></span>`;
+                const editHTML = `
+                    <div class="edit-product-wrap" id="edit-${CSS.escape(p.name)}" style="display:none;margin-top:8px;">
+                        <div class="form-row" style="margin-bottom:6px;">
+                            ${isSuperadmin ? `<input type="number" id="ep-price-${CSS.escape(p.name)}" placeholder="New price (KSh)" min="1" value="${p.price}">` : ''}
+                            <select id="ep-cat-${CSS.escape(p.name)}">
+                                <option value="i.t hardware part" ${p.category==='i.t hardware part'?'selected':''}>I.T Hardware</option>
+                                <option value="electronics hardware part" ${p.category==='electronics hardware part'?'selected':''}>Electronics</option>
+                            </select>
+                        </div>
+                        <textarea id="ep-img-${CSS.escape(p.name)}" rows="3" placeholder="Image URLs or data URLs, one per line" style="width:100%;padding:8px 10px;border:1px solid rgb(148,163,184);border-radius:10px;font-size:0.85rem;margin-bottom:6px;background:rgb(248,251,255);color:rgb(15,23,42);">${escHtml(imgs.join('\n'))}</textarea>
+                        <textarea id="ep-fn-${CSS.escape(p.name)}" rows="2" placeholder="Functions" style="width:100%;padding:8px 10px;border:1px solid rgb(148,163,184);border-radius:10px;font-size:0.85rem;margin-bottom:6px;background:rgb(248,251,255);color:rgb(15,23,42);">${escHtml(p.functions||'')}</textarea>
+                        <textarea id="ep-wt-${CSS.escape(p.name)}" rows="2" placeholder="Warranty" style="width:100%;padding:8px 10px;border:1px solid rgb(148,163,184);border-radius:10px;font-size:0.85rem;margin-bottom:6px;background:rgb(248,251,255);color:rgb(15,23,42);">${escHtml(p.warranty||'')}</textarea>
+                        <button class="btn-save-price" onclick="saveProductEdit('${safeN}')">&#128190; Save Changes</button>
+                    </div>
+                    <div class="price-edit-wrap" style="margin-top:6px;">
+                        <button class="toggle-btn make-avail" style="font-size:0.8rem;" onclick="toggleEditForm('${safeN}')">&#9998; Edit Details</button>
+                        ${isSuperadmin ? `<input type="number" id="np-${CSS.escape(p.name)}" placeholder="New price (KSh)" min="1"><button class="btn-save-price" onclick="savePrice('${safeN}')">ðŸ’² Update Price</button>` : ''}
+                        <button onclick="deleteProduct('${safeN}')" style="padding:6px 12px;background:rgb(255,235,238);color:rgb(229,57,53);border:none;border-radius:999px;cursor:pointer;font-size:0.82rem;font-weight:bold;">ðŸ—‘ Delete</button>
+                    </div>`;
+
+                return `<div class="product-row" id="prow-${CSS.escape(p.name)}">
+                    <img src="${imgs[0] || 'https://via.placeholder.com/54'}" alt="${escAttr(p.name)}">
+                    <div class="product-row-info">
+                        <strong>${escHtml(p.name)}</strong>
+                        <p>${escHtml(p.category || 'Uncategorized')} &mdash; ${imgs.length} image${imgs.length !== 1 ? 's' : ''}</p>
+                        ${priceHTML}
+                        ${editHTML}
+                        ${thumbs}
+                    </div>
+                    <span class="avail-badge ${p.available?'yes':'no'}">${p.available?'Available':'Out of Stock'}</span>
+                    <button class="toggle-btn ${p.available?'make-unavail':'make-avail'}" onclick="toggleAvailability('${safeN}',${!p.available})">
+                        ${p.available?'Mark Out of Stock':'Mark Available'}
+                    </button>
+                </div>`;
+            }).join('')
+            : '<p class="empty-msg">No products match your search.</p>';
+    }
+
+    function saveProductEdit(name) {
+        const isSuperadmin = currentAdmin.role === 'superadmin';
+        const category = document.getElementById('ep-cat-' + CSS.escape(name)).value;
+        const functions = document.getElementById('ep-fn-' + CSS.escape(name)).value.trim();
+        const warranty = document.getElementById('ep-wt-' + CSS.escape(name)).value.trim();
+        const images = document.getElementById('ep-img-' + CSS.escape(name)).value
+            .split(/\r?\n/)
+            .map(value => value.trim())
+            .filter(Boolean);
+        const fields = { category, functions, warranty, images };
+        if (isSuperadmin) {
+            const price = Number(document.getElementById('ep-price-' + CSS.escape(name)).value);
+            if (!price || price <= 0) { alert('Enter a valid price.'); return; }
+            fields.price = price;
+        }
+        apiFetch('/api/admin/edit-product', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, fields, username: currentAdmin.username })
+        }).then(r => r.json()).then(data => {
+            if (!data.ok) { alert(data.error || 'Edit failed.'); return; }
+            loadAdminProducts();
+        });
+    }
+
+    restoreAdminSession();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G69 Kenya | Available Products</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="21" cy="21" r="20" fill="#4c8c32" stroke="#a8d5a2" stroke-width="1.5"/>
+                <text x="21" y="26" text-anchor="middle" font-size="13" font-weight="bold" font-family="Segoe UI,sans-serif" fill="white">G69</text>
+            </svg>
+            <span>G69 Kenya</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li class="dropdown">
+                <a href="#">Category ▾</a>
+                <ul class="dropdown-menu">
+                    <li><a href="#" onclick="filterCategory('i.t hardware part');return false;">I.T hardware parts</a></li>
+                    <li><a href="#" onclick="filterCategory('electronics hardware part');return false;">Electronics hardware parts</a></li>
+                </ul>
+            </li>
+            <li><a href="#" id="cartLink">Cart 🛒 <span id="cartCount" class="cart-badge">0</span></a></li>
+            <li><a href="#" id="ordersNavLink" style="display:none;">&#128230; Track My Orders <span id="ordersNavBadge" class="cart-badge" style="display:none;"></span></a></li>
+            <li><a href="#" id="notifNavLink" style="display:none;">&#127381; Notifications <span id="notifNavBadge" class="cart-badge" style="display:none;"></span></a></li>
+            <li><a href="#" id="msgLink">&#128172; Message Us</a></li>
+        </ul>
+        <button class="btn-order" id="accountBtn">&#128100; Account</button>
+    </nav>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="profile-box">
+            <button class="close-modal" onclick="document.getElementById('profileModal').style.display='none'">&times;</button>
+            <h3 style="color:var(--primary);margin-bottom:16px;">&#128100; My Profile</h3>
+
+            <!-- Avatar -->
+            <div class="profile-avatar-wrap">
+                <img id="profileAvatar" class="profile-avatar" src="" alt="Profile Photo" onclick="document.getElementById('avatarInput').click()">
+                <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarChange(event)">
+                <span class="profile-avatar-hint">Tap photo to change</span>
+            </div>
+
+            <!-- Info -->
+            <div class="profile-info-row">
+                <span class="profile-info-label">Name</span>
+                <span class="profile-info-value" id="profileName"></span>
+            </div>
+            <div class="profile-info-row">
+                <span class="profile-info-label">Email</span>
+                <span class="profile-info-value" id="profileEmail"></span>
+            </div>
+            <div class="profile-info-row">
+                <span class="profile-info-label">Phone</span>
+                <span class="profile-info-value" id="profilePhone"></span>
+            </div>
+
+            <!-- Change Password -->
+            <span class="profile-section-title">&#128274; Change Password</span>
+            <form class="auth-form" onsubmit="handleChangePassword(event)" style="margin-top:0;">
+                <input type="password" id="cpCurrent" placeholder="Current password" required>
+                <input type="password" id="cpNew" placeholder="New password (min 6 chars)" required>
+                <input type="password" id="cpConfirm" placeholder="Confirm new password" required>
+                <button type="submit">Update Password</button>
+                <p class="profile-msg" id="cpMsg"></p>
+            </form>
+
+            <button class="btn-logout-profile" onclick="logout()">&#128682; Logout</button>
+
+            <!-- My Wishlist -->
+            <span class="profile-section-title">&#10084; My Wishlist</span>
+            <div id="myWishlistList" style="margin-top:10px;"></div>
+
+            <!-- My Messages (replies only) -->
+            <span class="profile-section-title">&#128172; My Messages</span>
+            <div id="myMessagesList" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="auth-box">
+            <button class="close-modal" onclick="document.getElementById('authModal').style.display='none'">&times;</button>
+
+            <div id="loginBox">
+                <h3>Login</h3>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin:8px 0 12px;">Sign in with your email, phone number, or Google.</p>
+                <form class="auth-form" onsubmit="handleLogin(event)">
+                    <input type="text" id="loginEmailPhone" placeholder="Email or Phone Number" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                    <button type="button" onclick="handleGoogleSignin()" style="width:100%;padding:11px;background:rgb(255,255,255);color:var(--text);border:1px solid rgb(203,213,225);border-radius:8px;font-weight:bold;font-size:1rem;cursor:pointer;margin-top:10px;">Continue with Google</button>
+                    <p style="text-align:center;"><a href="#" onclick="showForgot();return false;" style="color:var(--accent);font-size:0.88rem;">Forgot password?</a></p>
+                    <p style="text-align:center;margin-top:8px;">Don't have an account? <a href="#" onclick="showSignin();return false;">Sign up here</a></p>
+                </form>
+            </div>
+
+            <div id="forgotBox" style="display:none;">
+                <h3>Forgot Password</h3>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin:8px 0 14px;">Enter your email and we'll send a reset request to the admin.</p>
+                <form class="auth-form" onsubmit="handleForgot(event)">
+                    <input type="email" id="forgotEmail" placeholder="Your email" required>
+                    <button type="submit">Request Password Reset</button>
+                    <p style="text-align:center;"><a href="#" onclick="showLogin();return false;" style="color:var(--accent);font-size:0.88rem;">&larr; Back to Login</a></p>
+                </form>
+            </div>
+
+            <div id="signinBox" style="display:none;">
+                <h3>Create Account</h3>
+                <form class="auth-form" onsubmit="handleSignin(event)">
+                    <input type="text" id="signinFirstName" placeholder="First Name" required>
+                    <input type="text" id="signinLastName" placeholder="Last Name" required>
+                    <input type="email" id="signinEmail" placeholder="Email" required>
+                    <input type="tel" id="signinPhone" placeholder="Phone Number e.g. 0712345678" required>
+                    <input type="password" id="signinPassword" placeholder="Password" required>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin:-6px 0 6px;">Password must be at least 8 characters and include uppercase, lowercase, number, and special character.</p>
+                    <input type="password" id="signinConfirm" placeholder="Confirm Password" required>
+                    <button type="submit">Create Account</button>
+                    <p style="text-align:center;margin-top:8px;">Already have an account? <a href="#" onclick="showLogin();return false;">Login here</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal-overlay" id="detailsModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="details-box">
+            <button class="close-modal" onclick="document.getElementById('detailsModal').style.display='none'">&times;</button>
+            <!-- Image carousel -->
+            <div id="imgCarousel" style="position:relative;margin-bottom:14px;">
+                <img id="dImg" src="" alt="" style="width:100%;height:200px;object-fit:cover;border-radius:10px;display:block;">
+                <button id="carouselPrev" onclick="carouselStep(-1)" style="display:none;position:absolute;top:50%;left:6px;transform:translateY(-50%);background:rgba(0,0,0,0.45);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;line-height:1;">&#8249;</button>
+                <button id="carouselNext" onclick="carouselStep(1)"  style="display:none;position:absolute;top:50%;right:6px;transform:translateY(-50%);background:rgba(0,0,0,0.45);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;line-height:1;">&#8250;</button>
+                <div id="carouselDots" style="text-align:center;margin-top:6px;"></div>
+            </div>
+            <h3 id="dName"></h3>
+            <p id="dCategory" style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 8px;"></p>
+            <p id="dPrice" style="font-size:1.2rem;font-weight:bold;color:var(--accent);margin-bottom:14px;"></p>
+
+            <!-- Functions -->
+            <div class="detail-section">
+                <h4>&#9881; What it does</h4>
+                <p id="dFunctions" class="detail-text"></p>
+            </div>
+
+            <!-- Warranty -->
+            <div class="detail-section">
+                <h4>&#128737; Warranty</h4>
+                <p id="dWarranty" class="detail-text"></p>
+            </div>
+
+            <!-- Return Policy -->
+            <div class="detail-section">
+                <h4>&#128260; Return Policy</h4>
+                <p class="detail-text">You may return this product within <strong>7 days</strong> of pickup if it does not meet your expectations. To initiate a return:</p>
+                <ol class="return-steps">
+                    <li>Select a return reason below and submit the form.</li>
+                    <li>Our team will review your request within 24 hours.</li>
+                    <li>You will be contacted with instructions on where to drop off the item.</li>
+                    <li>Ensure the product is in its original packaging with all accessories.</li>
+                    <li>Refund or replacement will be processed within 3–5 business days.</li>
+                </ol>
+                <div id="returnFormWrap">
+                    <button class="btn-return-toggle" onclick="toggleReturnForm()">&#128260; Request a Return</button>
+                    <div id="returnForm" style="display:none;">
+                        <p style="font-size:0.88rem;color:var(--text-muted);margin:10px 0 8px;">Select reason for return:</p>
+                        <div class="return-reasons" id="returnReasons">
+                            <label><input type="radio" name="returnReason" value="Wrong item received"> Wrong item received</label>
+                            <label><input type="radio" name="returnReason" value="Item not as described"> Item not as described</label>
+                            <label><input type="radio" name="returnReason" value="Defective or not working"> Defective / not working</label>
+                            <label><input type="radio" name="returnReason" value="Damaged during delivery"> Damaged during delivery</label>
+                            <label><input type="radio" name="returnReason" value="Changed my mind"> Changed my mind</label>
+                            <label><input type="radio" name="returnReason" value="Incompatible with my device"> Incompatible with my device</label>
+                            <label><input type="radio" name="returnReason" value="Other"> Other (specify below)</label>
+                        </div>
+                        <textarea id="returnCustomReason" placeholder="Additional details or your own reason if not listed above..." rows="3"></textarea>
+                        <button class="btn-submit-return" onclick="submitReturn()">Submit Return Request</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ratings-section">
+                <h4>Customer Ratings</h4>
+                <div id="ratingBars"></div>
+                <div class="star-prompt">
+                    <p>Rate this product:</p>
+                    <div class="star-input" id="starInput">
+                        <span data-v="1">&#9733;</span>
+                        <span data-v="2">&#9733;</span>
+                        <span data-v="3">&#9733;</span>
+                        <span data-v="4">&#9733;</span>
+                        <span data-v="5">&#9733;</span>
+                    </div>
+                </div>
+            </div>
+            <div class="comments-section">
+                <h4>Customer Comments</h4>
+                <div id="commentsList"></div>
+                <form class="comment-form" onsubmit="submitComment(event)">
+                    <input type="text" id="commentName" placeholder="Your name" required>
+                    <textarea id="commentText" placeholder="Write your comment..." rows="3" required></textarea>
+                    <button type="submit">Post Comment</button>
+                </form>
+            </div>
+            <button class="btn-cart-from-details" id="detailsCartBtn">Add to Cart</button>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="cart-box">
+            <button class="close-modal" onclick="document.getElementById('cartModal').style.display='none'">&times;</button>
+            <h3>Your Cart</h3>
+            <div id="cartItems"></div>
+            <div id="cartTotal" class="cart-total"></div>
+            <div id="checkoutPrompt" class="checkout-prompt" style="display:none;">
+                &#9888; Please <a href="#" onclick="document.getElementById('cartModal').style.display='none';openAuth('login');return false;">login</a> or <a href="#" onclick="document.getElementById('cartModal').style.display='none';openAuth('signin');return false;">sign in</a> to place your order.
+            </div>
+            <button class="btn-checkout" id="checkoutBtn" style="display:none;" onclick="handleCheckout()">&#128722; Order Now</button>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div class="modal-overlay" id="notifModal" style="display:none;" onclick="if(event.target===this){this.style.display='none';notifIsOpen=false;}">
+        <div class="tracker-modal-box">
+            <button class="close-modal" onclick="document.getElementById('notifModal').style.display='none';notifIsOpen=false">&times;</button>
+            <h3 style="color:var(--primary);margin-bottom:6px;">&#127381; Notifications</h3>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Delivery updates and alerts from G69 Kenya.</p>
+            <div id="notifList"></div>
+            <button class="btn-refresh-orders" onclick="loadNotifications()">&#8635; Refresh</button>
+        </div>
+    </div>
+
+    <!-- Order Tracker Modal -->
+    <div class="modal-overlay" id="trackerModal" style="display:none;" onclick="if(event.target===this){this.style.display='none';trackerIsOpen=false;}">
+        <div class="tracker-modal-box">
+            <button class="close-modal" onclick="document.getElementById('trackerModal').style.display='none';trackerIsOpen=false">&times;</button>
+            <h3 style="color:var(--primary);margin-bottom:6px;">&#128230; My Orders</h3>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Live status updates every 10 seconds.</p>
+            <div id="trackerOrdersList"></div>
+            <button class="btn-refresh-orders" onclick="loadTrackerOrders()">&#8635; Refresh</button>
+        </div>
+    </div>
+
+    <!-- Order Return Modal -->
+    <div class="modal-overlay" id="orderReturnModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="auth-box">
+            <button class="close-modal" onclick="document.getElementById('orderReturnModal').style.display='none'">&times;</button>
+            <h3 style="color:var(--primary);margin-bottom:4px;">&#8617; Return / Refund Request</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">Order: <strong id="returnOrderId"></strong></p>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">Items: <span id="returnOrderItems"></span></p>
+            <form onsubmit="submitOrderReturn(event)">
+                <p style="font-size:0.88rem;font-weight:600;margin-bottom:8px;">Reason for return:</p>
+                <div class="return-reasons">
+                    <label><input type="radio" name="orderReturnReason" value="Wrong item received"> Wrong item received</label>
+                    <label><input type="radio" name="orderReturnReason" value="Item not as described"> Item not as described</label>
+                    <label><input type="radio" name="orderReturnReason" value="Defective or not working"> Defective / not working</label>
+                    <label><input type="radio" name="orderReturnReason" value="Damaged during delivery"> Damaged during delivery</label>
+                    <label><input type="radio" name="orderReturnReason" value="Changed my mind"> Changed my mind</label>
+                    <label><input type="radio" name="orderReturnReason" value="Other"> Other (specify below)</label>
+                </div>
+                <textarea id="orderReturnCustom" placeholder="Additional details..." rows="2" style="width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:7px;font-size:0.9rem;font-family:inherit;resize:vertical;margin-top:8px;"></textarea>
+                <p id="orderReturnMsg" style="color:#e53935;font-size:0.85rem;min-height:18px;margin-top:4px;"></p>
+                <button type="submit" style="width:100%;margin-top:10px;padding:11px;background:#e65100;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:1rem;cursor:pointer;">Submit Return Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pickup + Payment Modal -->
+    <div class="modal-overlay" id="pickupModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+        <div class="checkout-wizard">
+            <button class="close-modal" onclick="document.getElementById('pickupModal').style.display='none'">&times;</button>
+
+            <!-- Step 1: Pickup -->
+            <div id="step1">
+                <div class="wizard-header">
+                    <span class="wizard-step active">1</span>
+                    <span class="wizard-line"></span>
+                    <span class="wizard-step">2</span>
+                </div>
+                <h3>&#128205; Choose Pickup Station</h3>
+                <p class="wizard-sub">Use GPS to find stations near you, or pick manually.</p>
+                <button class="gps-btn" onclick="detectLocation()">&#127757; Detect My Location</button>
+                <div id="gpsStatus" class="gps-status"></div>
+                <div id="stationList" class="station-list"></div>
+                <p class="wizard-sub" style="margin-top:12px;">Or choose manually:</p>
+                <select id="pickupSelect" onchange="onManualSelect(this.value)">
+                    <option value="">-- Select a station --</option>
+                    <optgroup label="Nairobi &amp; Environs">
+                        <option>Nairobi CBD</option><option>Westlands</option><option>Eastleigh</option>
+                        <option>Kasarani</option><option>Embakasi</option><option>Langata</option>
+                        <option>Karen</option><option>Kikuyu</option><option>Ruiru</option><option>Thika</option>
+                    </optgroup>
+                    <optgroup label="Central Kenya">
+                        <option>Nyeri</option><option>Muranga</option><option>Kirinyaga</option>
+                        <option>Nyandarua</option><option>Karatina</option><option>Kerugoya</option>
+                        <option>Othaya</option><option>Sagana</option>
+                    </optgroup>
+                    <optgroup label="Rift Valley">
+                        <option>Nakuru</option><option>Eldoret</option><option>Kericho</option>
+                        <option>Bomet</option><option>Naivasha</option><option>Narok</option>
+                        <option>Kitale</option><option>Iten</option><option>Kapenguria</option>
+                        <option>Lodwar</option><option>Kabarnet</option>
+                    </optgroup>
+                    <optgroup label="Western Kenya">
+                        <option>Kisumu</option><option>Kakamega</option><option>Bungoma</option>
+                        <option>Busia</option><option>Vihiga</option><option>Mumias</option>
+                        <option>Webuye</option><option>Siaya</option><option>Homa Bay</option>
+                        <option>Migori</option><option>Kisii</option><option>Nyamira</option>
+                    </optgroup>
+                    <optgroup label="Eastern Kenya">
+                        <option>Meru</option><option>Embu</option><option>Machakos</option>
+                        <option>Kitui</option><option>Makueni</option><option>Isiolo</option>
+                        <option>Marsabit</option><option>Tharaka Nithi</option><option>Chuka</option>
+                    </optgroup>
+                    <optgroup label="Coast">
+                        <option>Mombasa</option><option>Kilifi</option><option>Malindi</option>
+                        <option>Kwale</option><option>Lamu</option><option>Taita Taveta</option>
+                        <option>Voi</option><option>Ukunda</option><option>Diani</option>
+                    </optgroup>
+                    <optgroup label="North Eastern">
+                        <option>Garissa</option><option>Wajir</option><option>Mandera</option>
+                    </optgroup>
+
+                </select>
+                <div id="selectedStation" class="selected-station" style="display:none;"></div>
+                <button class="wizard-btn" id="nextPayBtn" onclick="goStep2()" style="margin-top:14px;">Next: Payment &#8594;</button>
+            </div>
+
+            <!-- Step 2: Payment -->
+            <div id="step2" style="display:none;">
+                <div class="wizard-header">
+                    <span class="wizard-step done">&#10003;</span>
+                    <span class="wizard-line active"></span>
+                    <span class="wizard-step active">2</span>
+                </div>
+                <h3>&#128179; Payment Method</h3>
+                <p class="wizard-sub">Choose how you would like to pay.</p>
+
+                <div class="pay-options">
+                    <label class="pay-option" onclick="selectPayment('mpesa')">
+                        <input type="radio" name="payMethod" value="mpesa"> <span>&#128241; M-Pesa</span>
+                    </label>
+                    <label class="pay-option" onclick="selectPayment('airtel')">
+                        <input type="radio" name="payMethod" value="airtel"> <span>&#128241; Airtel Money</span>
+                    </label>
+                    <label class="pay-option" onclick="selectPayment('bank')">
+                        <input type="radio" name="payMethod" value="bank"> <span>&#127981; Bank Transfer</span>
+                    </label>
+                    <label class="pay-option" onclick="selectPayment('cod')">
+                        <input type="radio" name="payMethod" value="cod"> <span>&#128230; Pay on Delivery</span>
+                    </label>
+                </div>
+
+                <!-- M-Pesa fields -->
+                <div id="fields-mpesa" class="pay-fields" style="display:none;">
+                    <input type="tel" id="mpesaPhone" placeholder="M-Pesa phone number e.g. 0712345678">
+                    <p class="pay-note">You will receive an STK push to complete payment.</p>
+                </div>
+
+                <!-- Airtel fields -->
+                <div id="fields-airtel" class="pay-fields" style="display:none;">
+                    <input type="tel" id="airtelPhone" placeholder="Airtel Money number e.g. 0733123456">
+                    <p class="pay-note">You will receive a payment prompt on your Airtel line.</p>
+                </div>
+
+                <!-- Bank fields -->
+                <div id="fields-bank" class="pay-fields" style="display:none;">
+                    <select id="bankSelect">
+                        <option value="">-- Select your bank --</option>
+                        <optgroup label="Tier 1 Banks">
+                            <option>KCB Bank</option><option>Equity Bank</option>
+                            <option>Co-operative Bank</option><option>NCBA Bank</option>
+                            <option>Absa Bank Kenya</option><option>Standard Chartered Kenya</option>
+                            <option>Stanbic Bank Kenya</option>
+                        </optgroup>
+                        <optgroup label="Tier 2 Banks">
+                            <option>Diamond Trust Bank</option><option>I&amp;M Bank</option>
+                            <option>Family Bank</option><option>Prime Bank</option>
+                            <option>NIC Bank</option><option>Bank of Africa</option>
+                            <option>Sidian Bank</option><option>Ecobank Kenya</option>
+                        </optgroup>
+                        <optgroup label="Tier 3 &amp; Others">
+                            <option>Consolidated Bank</option><option>Credit Bank</option>
+                            <option>Development Bank of Kenya</option><option>Gulf African Bank</option>
+                            <option>Habib Bank AG Zurich</option><option>Housing Finance</option>
+                            <option>Middle East Bank</option><option>National Bank of Kenya</option>
+                            <option>Oriental Commercial Bank</option><option>Paramount Bank</option>
+                            <option>SBM Bank Kenya</option><option>Spire Bank</option>
+                            <option>Trans National Bank</option><option>UBA Kenya</option>
+                            <option>Victoria Commercial Bank</option>
+                        </optgroup>
+                        <optgroup label="Microfinance &amp; Digital">
+                            <option>Faulu Microfinance Bank</option><option>Kenya Women Finance Trust</option>
+                            <option>SMEP Microfinance Bank</option><option>Rafiki Microfinance Bank</option>
+                            <option>Caritas Microfinance Bank</option>
+                        </optgroup>
+                    </select>
+                    <input type="text" id="bankAccount" placeholder="Account number">
+                    <p class="pay-note">Transfer to G69 Kenya account. Use your order number as reference.</p>
+                </div>
+
+                <!-- Pay on Delivery -->
+                <div id="fields-cod" class="pay-fields" style="display:none;">
+                    <p class="pay-note" style="font-size:0.95rem;">&#9989; You will pay cash when your order arrives at your chosen pickup station.</p>
+                </div>
+
+                <div class="wizard-btns">
+                    <button class="wizard-btn-back" onclick="goStep1()">&larr; Back</button>
+                    <button class="wizard-btn" onclick="confirmOrder()">Place Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="hero" id="hero">
+        <div class="hero-content">
+            <h1>G69 Kenya</h1>
+            <p>YOUR TRUSTED STORE FOR I.T AND ELECTRONICS HARDWARE PARTS</p>
+        </div>
+    </header>
+
+    <!-- Promo strip -->
+    <div class="promo-strip">
+        <span>&#128230; Free pickup at 60+ stations across Kenya</span>
+        <span>&#128737; Genuine products with warranty</span>
+        <span>&#128260; 7-day returns &amp; refunds</span>
+        <span>&#128241; Pay via M-Pesa, Airtel, Bank or on Delivery</span>
+    </div>
+
+    <section class="products-section">
+        <h2>Available Products</h2>
+        <div class="product-filter">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="i.t hardware part">I.T hardware parts</button>
+            <button class="filter-btn" data-category="electronics hardware part">Electronics hardware parts</button>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="What are you looking for?" oninput="applyFilters()" autocomplete="off">
+            <button class="btn-search" onclick="applyFilters()">Search</button>
+        </div>
+        <div id="product-list" class="product-grid"></div>
+        <div class="pagination" id="pagination"></div>
+    </section>
+
+    <!-- Message Us Section -->
+    <section class="message-section" id="message-section">
+        <div class="message-section-inner">
+            <div class="message-section-header">
+                <span>&#128172;</span>
+                <div>
+                    <h2>Send Us a Message</h2>
+                    <p>Have a question, complaint, or suggestion? We&rsquo;ll get back to you within 24 hours.</p>
+                </div>
+            </div>
+            <form class="message-form" id="messageForm" onsubmit="submitMessage(event)">
+                <div class="message-form-row">
+                    <input type="text" id="msgName" placeholder="Your name" required>
+                    <input type="email" id="msgEmail" placeholder="Your email" required>
+                </div>
+                <textarea id="msgText" placeholder="Write your message here..." rows="4" required></textarea>
+                <button type="submit" id="msgSubmitBtn">&#9993; Send Message</button>
+                <p class="message-form-status" id="msgStatus"></p>
+            </form>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-logo">
+                    <svg width="36" height="36" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="21" cy="21" r="20" fill="#4c8c32" stroke="#a8d5a2" stroke-width="1.5"/>
+                        <text x="21" y="26" text-anchor="middle" font-size="13" font-weight="bold" font-family="Segoe UI,sans-serif" fill="white">G69</text>
+                    </svg>
+                    <span>G69 Kenya</span>
+                </div>
+                <p class="footer-about">G69 Kenya is your trusted store for quality I.T and Electronics hardware products. We are committed to delivering genuine products, excellent service, and reliable support to customers across Kenya.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul class="footer-contact">
+                    <li>&#128205; Nairobi CBD, Kenya</li>
+                    <li><a href="https://wa.me/254756936370" target="_blank">&#128242; WhatsApp: +254 756 936 370</a></li>
+                    <li><a href="tel:+254714885485">&#128222; Call: +254 714 885 485</a></li>
+                    <li><a href="mailto:kgaza69@gmail.com">&#9993; kgaza69@gmail.com</a></li>
+                    <li>&#128337; Mon &ndash; Sat: 8:00am &ndash; 6:00pm</li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <ul class="footer-social">
+                    <li><a href="https://www.facebook.com/g69kenya" target="_blank">&#128248; Facebook: G69 Kenya</a></li>
+                    <li><a href="https://www.instagram.com/g69kenya" target="_blank">&#128247; Instagram: @g69kenya</a></li>
+                    <li><a href="https://www.twitter.com/g69kenya" target="_blank">&#128038; Twitter/X: @g69kenya</a></li>
+                    <li><a href="https://www.youtube.com/@g69kenya" target="_blank">&#127909; YouTube: G69 Kenya</a></li>
+                </ul>
+                <h4 style="margin-top:16px;">Payment Methods</h4>
+                <p class="footer-pay">&#128241; M-Pesa &nbsp;|&nbsp; &#128241; Airtel Money &nbsp;|&nbsp; &#127981; Bank Transfer &nbsp;|&nbsp; &#128230; Pay on Delivery</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 G69 Kenya. All rights reserved. | Genuine Products. Trusted Service. | <a href="/admin" style="color:var(--accent-light);text-decoration:none;font-weight:bold;">&#128274; Admin Portal</a></p>
+        </div>
+    </footer>
+
+    <!-- Order status toast -->
+    <div id="orderToast" style="
+        display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+        background:var(--primary); color:#fff; padding:14px 22px; border-radius:12px;
+        box-shadow:0 6px 24px rgba(0,0,0,0.25); z-index:9999; font-size:0.95rem;
+        max-width:min(420px,90%); text-align:center; animation:toastIn 0.3s ease;
+    "></div>
+
+    <script>
+        let allProducts = [];
+        let cart = [];
+        let currentProductKey = '';
+        let currentUser = JSON.parse(localStorage.getItem('g69user') || 'null');
+        const ratings  = JSON.parse(localStorage.getItem('g69ratings')  || '{}');
+        const comments = JSON.parse(localStorage.getItem('g69comments') || '{}');
+        const PER_PAGE = 10;
+        let currentPage = 1;
+        let filteredProducts = [];
+
+        // ── Wishlist ──
+        let wishlist = JSON.parse(localStorage.getItem('g69wishlist') || '[]');
+
+        function saveWishlist() { localStorage.setItem('g69wishlist', JSON.stringify(wishlist)); }
+
+        function toggleWishlist(index) {
+            if (!currentUser) { openAuth('login'); return; }
+            const p = allProducts[index];
+            const i = wishlist.findIndex(w => w.name === p.name);
+            if (i === -1) {
+                wishlist.push({ name: p.name, price: p.price, originalPrice: p.originalPrice, image: (p.images&&p.images[0])||p.image });
+                showToast('❤️ Added to wishlist', 2500);
+            } else {
+                wishlist.splice(i, 1);
+                showToast('Removed from wishlist', 2500);
+            }
+            saveWishlist();
+            renderPage(); // refresh heart icons
+            if (document.getElementById('profileModal').style.display !== 'none') renderWishlist();
+        }
+
+        function renderWishlist() {
+            const el = document.getElementById('myWishlistList');
+            if (!wishlist.length) { el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);">No saved items yet.</p>'; return; }
+            el.innerHTML = wishlist.map((w, i) => `
+                <div class="wishlist-item">
+                    <img src="${w.image||''}" alt="${w.name}">
+                    <div class="wishlist-info">
+                        <p class="wishlist-name">${w.name}</p>
+                        <p class="wishlist-price">KSh ${Number(w.price).toLocaleString()}</p>
+                    </div>
+                    <button class="wishlist-remove" onclick="wishlist.splice(${i},1);saveWishlist();renderWishlist();renderPage();" title="Remove">&#10005;</button>
+                </div>`).join('');
+        }
+
+        // ── Activity tracker ──
+        function trackActivity(action, detail) {
+            const name  = currentUser ? currentUser.name  : 'Guest';
+            const email = currentUser ? currentUser.email : '';
+            fetch('/api/login-activity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ name, email, action, detail: detail || '' })
+            }).catch(() => {});
+        }
+
+        function saveRatings()  { localStorage.setItem('g69ratings',  JSON.stringify(ratings));  }
+        function saveComments() { localStorage.setItem('g69comments', JSON.stringify(comments)); }
+
+        // ── Auth ──
+        function openAuth(tab) {
+            document.getElementById('authModal').style.display = 'flex';
+            tab === 'signin' ? showSignin() : showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('signinBox').style.display = 'none';
+            document.getElementById('forgotBox').style.display = 'none';
+        }
+
+        function showSignin() {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('signinBox').style.display = 'block';
+            document.getElementById('forgotBox').style.display = 'none';
+        }
+
+        function showForgot() {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('signinBox').style.display = 'none';
+            document.getElementById('forgotBox').style.display = 'block';
+        }
+
+        function handleForgot(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value.trim();
+            fetch('/api/reset-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ email, name: email })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) { alert(data.error); return; }
+                alert('Reset request sent! The admin will set a new password for you.\nCheck back and login once approved.');
+                document.getElementById('forgotEmail').value = '';
+                showLogin();
+            })
+            .catch(() => alert('Network error. Try again.'));
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const input    = document.getElementById('loginEmailPhone').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ input, password })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) { alert(data.error || 'Login failed.'); return; }
+                if (data.fallback) {
+                    // DB unavailable — fall back to localStorage
+                    const users = JSON.parse(localStorage.getItem('g69users') || '[]');
+                    const user  = users.find(u => u.email === input || u.phone === input);
+                    if (!user) { alert('No account found. Please sign in first.'); showSignin(); return; }
+                    currentUser = { name: user.name, email: user.email, phone: user.phone };
+                } else {
+                    currentUser = data.user;
+                }
+                localStorage.setItem('g69user', JSON.stringify(currentUser));
+                onLoggedIn();
+            })
+            .catch(() => {
+                // network error fallback
+                const users = JSON.parse(localStorage.getItem('g69users') || '[]');
+                const user  = users.find(u => u.email === input || u.phone === input);
+                if (!user) { alert('No account found. Please sign in first.'); showSignin(); return; }
+                currentUser = { name: user.name, email: user.email, phone: user.phone };
+                localStorage.setItem('g69user', JSON.stringify(currentUser));
+                onLoggedIn();
+            });
+        }
+
+        function validatePassword(pwd) {
+            if (pwd.length < 8) return 'Password must be at least 8 characters.';
+            if (!/[a-z]/.test(pwd)) return 'Password must include at least one lowercase letter.';
+            if (!/[A-Z]/.test(pwd)) return 'Password must include at least one uppercase letter.';
+            if (!/\d/.test(pwd)) return 'Password must include at least one number.';
+            if (!/[^A-Za-z0-9]/.test(pwd)) return 'Password must include at least one special character.';
+            return '';
+        }
+
+        function handleGoogleSignin() {
+            alert('Google sign-in is not configured yet. Please use email or phone for now.');
+        }
+
+        function handleSignin(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('signinFirstName').value.trim();
+            const lastName  = document.getElementById('signinLastName').value.trim();
+            const name      = `${firstName} ${lastName}`.trim();
+            const email    = document.getElementById('signinEmail').value.trim();
+            const phone    = document.getElementById('signinPhone').value.trim();
+            const password = document.getElementById('signinPassword').value;
+            const confirm  = document.getElementById('signinConfirm').value;
+            if (!firstName || !lastName) { alert('First name and last name are required.'); return; }
+            if (password !== confirm) { alert('Passwords do not match.'); return; }
+            const passErr = validatePassword(password);
+            if (passErr) { alert(passErr); return; }
+            fetch('/api/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ firstName, lastName, name, email, phone, password })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) { alert(data.error || 'Sign in failed.'); return; }
+                const users = JSON.parse(localStorage.getItem('g69users') || '[]');
+                if (!users.find(u => u.email === email)) users.push({ name, email, phone, password });
+                localStorage.setItem('g69users', JSON.stringify(users));
+                currentUser = data.user || { name, email, phone };
+                localStorage.setItem('g69user', JSON.stringify(currentUser));
+                trackActivity('signup', email);
+                onLoggedIn();
+            })
+            .catch(() => {
+                const users = JSON.parse(localStorage.getItem('g69users') || '[]');
+                if (users.find(u => u.email === email)) { alert('Account already exists. Please login.'); showLogin(); return; }
+                users.push({ name, email, phone, password });
+                localStorage.setItem('g69users', JSON.stringify(users));
+                currentUser = { name, email, phone };
+                localStorage.setItem('g69user', JSON.stringify(currentUser));
+                trackActivity('signup', email);
+                onLoggedIn();
+            });
+        }
+
+        function onLoggedIn() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('accountBtn').textContent = '👤 ' + currentUser.name;
+            document.getElementById('ordersNavLink').style.display = 'inline-block';
+            document.getElementById('notifNavLink').style.display = 'inline-block';
+            if (currentUser.name)  document.getElementById('msgName').value  = currentUser.name;
+            if (currentUser.email) document.getElementById('msgEmail').value = currentUser.email;
+            trackActivity('login', currentUser.email);
+            startOrderPolling();
+        }
+
+        function logout() {
+            trackActivity('logout', currentUser ? currentUser.email : '');
+            stopOrderPolling();
+            trackerIsOpen = false;
+            notifIsOpen = false;
+            knownOrderStatuses = {};
+            currentUser = null;
+            localStorage.removeItem('g69user');
+            document.getElementById('accountBtn').textContent = '👤 Account';
+            document.getElementById('ordersNavLink').style.display = 'none';
+            document.getElementById('ordersNavBadge').style.display = 'none';
+            document.getElementById('notifNavLink').style.display = 'none';
+            document.getElementById('notifNavBadge').style.display = 'none';
+            document.getElementById('profileModal').style.display = 'none';
+            document.getElementById('trackerModal').style.display = 'none';
+            document.getElementById('notifModal').style.display = 'none';
+        }
+
+        function openProfile() {
+            const avatar = localStorage.getItem('g69avatar') || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.name) + '&background=4c8c32&color=fff&size=88';
+            document.getElementById('profileAvatar').src = avatar;
+            document.getElementById('profileName').textContent  = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email || '—';
+            document.getElementById('profilePhone').textContent = currentUser.phone || '—';
+            ['cpCurrent','cpNew','cpConfirm'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('cpMsg').textContent = '';
+            document.getElementById('cpMsg').className = 'profile-msg';
+            document.getElementById('profileModal').style.display = 'flex';
+            renderWishlist();
+            loadMyMessages();
+        }
+
+        // ── My Orders tracker + live polling ──
+        let notifIsOpen = false;
+        let knownOrderStatuses = {};
+        let orderPollTimer = null;
+        let trackerIsOpen = false;
+
+        const STATUS_LABELS = { pending:'Pending', confirmed:'Confirmed', approved:'Approved', delivered:'Delivered', cancelled:'Cancelled' };
+        const STATUS_ICONS  = { pending:'⏳', confirmed:'✅', approved:'📦', delivered:'🏠', cancelled:'❌' };
+        const STEPS = ['pending','confirmed','approved','delivered'];
+
+        function showToast(msg, duration) {
+            const t = document.getElementById('orderToast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.style.display = 'none'; }, duration || 5000);
+        }
+
+        function detectOrderChanges(orders) {
+            orders.forEach(o => {
+                const prev = knownOrderStatuses[o.id];
+                if (prev !== undefined && prev !== o.status) {
+                    const items = (o.items||[]).map(i=>i.name).join(', ');
+                    showToast(`${STATUS_ICONS[o.status]||'📦'} "${items}" is now ${STATUS_LABELS[o.status]||o.status.toUpperCase()}`, 7000);
+                    const badge = document.getElementById('ordersNavBadge');
+                    badge.textContent = '!';
+                    badge.style.display = 'inline-block';
+                    // also bump the notifications badge for delivered status
+                    if (o.status === 'delivered') {
+                        const nb = document.getElementById('notifNavBadge');
+                        nb.textContent = '!';
+                        nb.style.display = 'inline-block';
+                    }
+                }
+                knownOrderStatuses[o.id] = o.status;
+            });
+        }
+
+        function loadMyMessages() {
+            if (!currentUser || !currentUser.email) return;
+            const el = document.getElementById('myMessagesList');
+            el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);">Loading messages...</p>';
+            fetch(`/api/my-messages?email=${encodeURIComponent(currentUser.email)}`)
+                .then(r => r.json())
+                .then(msgs => {
+                    // profile shows only user-sent messages (not system delivery notifications)
+                    const userMsgs = msgs.filter(m => !m.isSystem);
+                    if (!userMsgs.length) { el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);">No messages sent yet.</p>'; return; }
+                    el.innerHTML = userMsgs.map(m => `
+                        <div class="my-message-card">
+                            <div class="my-message-meta">${new Date(m.createdAt).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</div>
+                            <p class="my-message-text">&#128172; ${m.text}</p>
+                            ${m.reply
+                                ? `<p class="my-message-reply">&#9993; Reply: ${m.reply}</p>`
+                                : `<p class="my-message-pending">&#9203; Awaiting reply...</p>`
+                            }
+                        </div>`).join('');
+                })
+                .catch(() => { el.innerHTML = '<p style="font-size:0.85rem;color:#e53935;">Could not load messages.</p>'; });
+        }
+
+        function loadNotifications() {
+            if (!currentUser || !currentUser.email) return;
+            const el = document.getElementById('notifList');
+            el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);">Loading...</p>';
+            fetch(`/api/my-messages?email=${encodeURIComponent(currentUser.email)}`)
+                .then(r => r.json())
+                .then(msgs => {
+                    const notifs = msgs.filter(m => m.isSystem);
+                    if (!notifs.length) {
+                        el.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);text-align:center;padding:20px 0;">&#127381; No notifications yet.<br><small>Delivery updates will appear here.</small></p>';
+                        return;
+                    }
+                    el.innerHTML = notifs.map(n => `
+                        <div class="my-message-card my-message-system">
+                            <div class="my-message-meta">&#128230; G69 Kenya &mdash; ${new Date(n.createdAt).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</div>
+                            <p class="my-message-text">${n.text}</p>
+                        </div>`).join('');
+                })
+                .catch(() => { el.innerHTML = '<p style="font-size:0.85rem;color:#e53935;">Could not load notifications.</p>'; });
+        }
+
+        function openNotifications() {
+            document.getElementById('notifModal').style.display = 'flex';
+            notifIsOpen = true;
+            document.getElementById('notifNavBadge').style.display = 'none';
+            loadNotifications();
+        }
+
+        function startOrderPolling() {
+            stopOrderPolling();
+            orderPollTimer = setInterval(() => {
+                if (!currentUser) return;
+                fetch(`/api/my-orders?email=${encodeURIComponent(currentUser.email)}`)
+                    .then(r => r.json())
+                    .then(orders => {
+                        detectOrderChanges(orders);
+                        if (trackerIsOpen) renderTrackerOrders(orders);
+                    }).catch(() => {});
+            }, 10000);
+        }
+
+        function stopOrderPolling() {
+            if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; }
+        }
+
+        // ── Order Tracker modal ──
+        function openOrderTracker() {
+            document.getElementById('trackerModal').style.display = 'flex';
+            trackerIsOpen = true;
+            document.getElementById('ordersNavBadge').style.display = 'none';
+            // load immediately
+            fetch(`/api/my-orders?email=${encodeURIComponent(currentUser.email)}`)
+                .then(r => r.json())
+                .then(orders => { detectOrderChanges(orders); renderTrackerOrders(orders); })
+                .catch(() => { document.getElementById('trackerOrdersList').innerHTML = '<p style="color:#e53935;font-size:0.85rem;">Could not load orders.</p>'; });
+        }
+
+        function loadTrackerOrders() {
+            if (!currentUser) return;
+            fetch(`/api/my-orders?email=${encodeURIComponent(currentUser.email)}`)
+                .then(r => r.json())
+                .then(orders => { detectOrderChanges(orders); renderTrackerOrders(orders); })
+                .catch(() => {});
+        }
+
+        function renderTrackerOrders(orders) {
+            const el = document.getElementById('trackerOrdersList');
+            if (!orders.length) {
+                el.innerHTML = '<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;padding:20px 0;">&#128230; No orders placed yet.<br><small>Add items to your cart and checkout to place an order.</small></p>';
+                return;
+            }
+            el.innerHTML = orders.map(o => {
+                const st = o.status || 'pending';
+                const isCancelled = st === 'cancelled';
+                const activeStep = isCancelled ? -1 : STEPS.indexOf(st);
+                const trackerHTML = isCancelled
+                    ? `<div class="order-cancelled-bar">&#10060; This order was cancelled</div>`
+                    : `<div class="order-tracker">${STEPS.map((s, i) => `
+                        <div class="tracker-step ${i <= activeStep ? 'done' : ''} ${i === activeStep ? 'active' : ''}">
+                            <div class="tracker-dot">${i < activeStep ? '&#10003;' : (i === activeStep ? STATUS_ICONS[s] : '')}</div>
+                            <div class="tracker-label">${STATUS_LABELS[s]}</div>
+                        </div>
+                        ${i < STEPS.length - 1 ? `<div class="tracker-line ${i < activeStep ? 'done' : ''}"></div>` : ''}
+                    `).join('')}</div>`;
+                // Cancel button: only for pending orders
+                const cancelBtn = st === 'pending'
+                    ? `<button class="order-action-btn btn-cancel-order" onclick="cancelOrder(${o.id})">&#10060; Cancel Order</button>`
+                    : '';
+                // Return button: only for delivered orders
+                const returnBtn = st === 'delivered'
+                    ? `<button class="order-action-btn btn-return-order" onclick="openReturnFromOrder('${o.id}','${(o.items||[]).map(i=>i.name).join(', ').replace(/'/g,"\\'")}')">&#8617; Return / Refund</button>`
+                    : '';
+                return `<div class="my-order-card">
+                    <div class="my-order-header">
+                        <span class="my-order-id">Order #${o.id}</span>
+                        <span class="my-order-status-badge status-${st}">${STATUS_ICONS[st]} ${STATUS_LABELS[st]||st}</span>
+                        <span class="my-order-date">${new Date(o.createdAt).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}</span>
+                    </div>
+                    <p class="my-order-items">${(o.items||[]).map(i=>`${i.name} ×${i.qty}`).join(', ')}</p>
+                    <p class="my-order-meta">&#128205; ${o.pickup||'—'} &bull; &#128179; ${o.payment||'—'} &bull; <strong>KSh ${Number(o.total).toLocaleString()}</strong></p>
+                    ${o.deliveryDate ? `<p class="my-order-delivery">&#128197; Expected: <strong>${o.deliveryDate}</strong></p>` : ''}
+                    ${o.adminNote ? `<p class="my-order-note">&#128172; ${o.adminNote}</p>` : ''}
+                    ${trackerHTML}
+                    ${cancelBtn || returnBtn ? `<div class="order-action-row">${cancelBtn}${returnBtn}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // Cancel a pending order
+        function cancelOrder(orderId) {
+            if (!confirm('Cancel this order? This cannot be undone.')) return;
+            fetch('/api/cancel-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ orderId, email: currentUser.email })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) { alert(data.error || 'Could not cancel order.'); return; }
+                showToast('Cancellation submitted. You will be notified via email, SMS and notifications.', 6000);
+                const nb = document.getElementById('notifNavBadge');
+                nb.textContent = '!'; nb.style.display = 'inline-block';
+                trackActivity('order_cancelled', `Order #${orderId}`);
+                loadTrackerOrders();
+            })
+            .catch(() => alert('Network error. Try again.'));
+        }
+
+        // Open return form pre-filled with order info
+        let returnOrderId = null;
+        function openReturnFromOrder(orderId, itemNames) {
+            returnOrderId = orderId;
+            document.getElementById('trackerModal').style.display = 'none';
+            trackerIsOpen = false;
+            document.getElementById('returnOrderId').textContent = `Order #${orderId}`;
+            document.getElementById('returnOrderItems').textContent = itemNames;
+            document.querySelectorAll('input[name="orderReturnReason"]').forEach(r => r.checked = false);
+            document.getElementById('orderReturnCustom').value = '';
+            document.getElementById('orderReturnMsg').textContent = '';
+            document.getElementById('orderReturnModal').style.display = 'flex';
+        }
+
+        function submitOrderReturn(e) {
+            e.preventDefault();
+            const reasonEl = document.querySelector('input[name="orderReturnReason"]:checked');
+            if (!reasonEl) { document.getElementById('orderReturnMsg').textContent = 'Please select a reason.'; return; }
+            const reason = reasonEl.value;
+            const customReason = document.getElementById('orderReturnCustom').value.trim();
+            if (reason === 'Other' && !customReason) { document.getElementById('orderReturnMsg').textContent = 'Please describe your reason.'; return; }
+            const items = document.getElementById('returnOrderItems').textContent;
+            fetch('/api/return-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ email: currentUser.email, name: currentUser.name, product: items, reason, customReason })
+            })
+            .then(r => r.json())
+            .then(() => {
+                document.getElementById('orderReturnModal').style.display = 'none';
+                showToast('✔ Return request submitted! We\'ll contact you within 24 hours.', 6000);
+                trackActivity('return_request', `Order #${returnOrderId} — ${reason}`);
+            })
+            .catch(() => alert('Network error. Try again.'));
+        }
+
+        function handleAvatarChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                localStorage.setItem('g69avatar', ev.target.result);
+                document.getElementById('profileAvatar').src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('cpCurrent').value;
+            const newPassword     = document.getElementById('cpNew').value;
+            const confirm         = document.getElementById('cpConfirm').value;
+            const msgEl = document.getElementById('cpMsg');
+            msgEl.className = 'profile-msg err';
+            if (newPassword !== confirm) { msgEl.textContent = 'New passwords do not match.'; return; }
+            if (newPassword.length < 6)  { msgEl.textContent = 'New password must be at least 6 characters.'; return; }
+            const users  = JSON.parse(localStorage.getItem('g69users') || '[]');
+            const lsUser = users.find(u => u.email === currentUser.email);
+            fetch('/api/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ email: currentUser.email, currentPassword, newPassword })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) { msgEl.textContent = data.error || 'Failed to update password.'; return; }
+                if (data.fallback && lsUser) { lsUser.password = newPassword; localStorage.setItem('g69users', JSON.stringify(users)); }
+                msgEl.className = 'profile-msg ok';
+                msgEl.textContent = '✔ Password updated successfully.';
+                document.getElementById('cpCurrent').value = '';
+                document.getElementById('cpNew').value = '';
+                document.getElementById('cpConfirm').value = '';
+            })
+            .catch(() => { msgEl.textContent = 'Network error. Try again.'; });
+        }
+
+        // ── Pickup Stations with coordinates ──
+        const STATIONS = [
+            {name:'Nairobi CBD',lat:-1.2864,lng:36.8172},{name:'Westlands',lat:-1.2676,lng:36.8030},
+            {name:'Eastleigh',lat:-1.2742,lng:36.8490},{name:'Kasarani',lat:-1.2220,lng:36.8970},
+            {name:'Embakasi',lat:-1.3192,lng:36.9000},{name:'Langata',lat:-1.3333,lng:36.7500},
+            {name:'Karen',lat:-1.3167,lng:36.7167},{name:'Kikuyu',lat:-1.2500,lng:36.6667},
+            {name:'Ruiru',lat:-1.1456,lng:36.9600},{name:'Thika',lat:-1.0332,lng:37.0693},
+            {name:'Nyeri',lat:-0.4167,lng:36.9500},{name:'Muranga',lat:-0.7167,lng:37.1500},
+            {name:'Karatina',lat:-0.4833,lng:37.1167},{name:'Kerugoya',lat:-0.5000,lng:37.2833},
+            {name:'Othaya',lat:-0.5667,lng:36.9333},{name:'Sagana',lat:-0.6667,lng:37.2000},
+            {name:'Nakuru',lat:-0.3031,lng:36.0800},{name:'Eldoret',lat:0.5167,lng:35.2833},
+            {name:'Kericho',lat:-0.3667,lng:35.2833},{name:'Bomet',lat:-0.7833,lng:35.3500},
+            {name:'Naivasha',lat:-0.7167,lng:36.4333},{name:'Narok',lat:-1.0833,lng:35.8667},
+            {name:'Kitale',lat:1.0167,lng:35.0000},{name:'Iten',lat:0.6667,lng:35.5167},
+            {name:'Kapenguria',lat:1.2333,lng:35.1167},{name:'Lodwar',lat:3.1167,lng:35.6000},
+            {name:'Kabarnet',lat:0.4833,lng:35.7500},{name:'Kisumu',lat:-0.1022,lng:34.7617},
+            {name:'Kakamega',lat:0.2833,lng:34.7500},{name:'Bungoma',lat:0.5667,lng:34.5667},
+            {name:'Busia',lat:0.4608,lng:34.1108},{name:'Vihiga',lat:0.0667,lng:34.7167},
+            {name:'Mumias',lat:0.3333,lng:34.4833},{name:'Webuye',lat:0.6167,lng:34.7667},
+            {name:'Siaya',lat:0.0617,lng:34.2881},{name:'Homa Bay',lat:-0.5167,lng:34.4500},
+            {name:'Migori',lat:-1.0667,lng:34.4733},{name:'Kisii',lat:-0.6817,lng:34.7667},
+            {name:'Nyamira',lat:-0.5667,lng:34.9333},{name:'Meru',lat:0.0500,lng:37.6500},
+            {name:'Embu',lat:-0.5333,lng:37.4500},{name:'Machakos',lat:-1.5167,lng:37.2667},
+            {name:'Kitui',lat:-1.3667,lng:38.0167},{name:'Makueni',lat:-1.8000,lng:37.6167},
+            {name:'Isiolo',lat:0.3500,lng:37.5833},{name:'Marsabit',lat:2.3333,lng:37.9833},
+            {name:'Tharaka Nithi',lat:-0.3000,lng:37.8833},{name:'Chuka',lat:-0.3333,lng:37.6500},
+            {name:'Mombasa',lat:-4.0435,lng:39.6682},{name:'Kilifi',lat:-3.6333,lng:39.8500},
+            {name:'Malindi',lat:-3.2167,lng:40.1167},{name:'Kwale',lat:-4.1833,lng:39.4500},
+            {name:'Lamu',lat:-2.2686,lng:40.9020},{name:'Voi',lat:-3.3961,lng:38.5569},
+            {name:'Ukunda',lat:-4.2833,lng:39.5667},{name:'Diani',lat:-4.3167,lng:39.5667},
+            {name:'Garissa',lat:-0.4532,lng:39.6461},{name:'Wajir',lat:1.7500,lng:40.0667},
+            {name:'Mandera',lat:3.9333,lng:41.8500},{name:'Taita Taveta',lat:-3.4000,lng:38.3500},
+            {name:'Nyandarua',lat:-0.1833,lng:36.6000},{name:'Kirinyaga',lat:-0.5500,lng:37.3333}
+        ];
+
+        let selectedPickup = '';
+
+        function haversine(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function fmtDist(km) {
+            return km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km';
+        }
+
+        function detectLocation() {
+            const status = document.getElementById('gpsStatus');
+            const list   = document.getElementById('stationList');
+            if (!navigator.geolocation) {
+                status.textContent = 'GPS not supported on this device.';
+                status.className = 'gps-status error';
+                return;
+            }
+            status.textContent = '📡 Detecting your location...';
+            status.className = 'gps-status loading';
+            list.innerHTML = '';
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const { latitude: lat, longitude: lng } = pos.coords;
+                    status.textContent = `✅ Location found. Showing nearest stations.`;
+                    status.className = 'gps-status ok';
+                    const sorted = STATIONS
+                        .map(s => ({ ...s, dist: haversine(lat, lng, s.lat, s.lng) }))
+                        .sort((a, b) => a.dist - b.dist)
+                        .slice(0, 8);
+                    list.innerHTML = sorted.map(s => `
+                        <div class="station-card ${selectedPickup === s.name ? 'selected' : ''}" onclick="selectStation('${s.name.replace(/'/g,"\\'")}')"> 
+                            <div class="station-name">&#128205; ${s.name}</div>
+                            <div class="station-dist">${fmtDist(s.dist)} away</div>
+                        </div>
+                    `).join('');
+                },
+                err => {
+                    status.textContent = '⚠️ Could not get location. Please select manually below.';
+                    status.className = 'gps-status error';
+                },
+                { timeout: 10000 }
+            );
+        }
+
+        function selectStation(name) {
+            selectedPickup = name;
+            document.getElementById('pickupSelect').value = name;
+            document.querySelectorAll('.station-card').forEach(c => {
+                c.classList.toggle('selected', c.querySelector('.station-name').textContent.includes(name));
+            });
+            const box = document.getElementById('selectedStation');
+            box.style.display = 'block';
+            box.innerHTML = `&#10003; Selected: <strong>${name}</strong>`;
+        }
+
+        function onManualSelect(name) {
+            if (name) selectStation(name);
+        }
+
+        function handleCheckout() {
+            if (!currentUser) {
+                document.getElementById('cartModal').style.display = 'none';
+                openAuth('login');
+                return;
+            }
+            if (!cart.length) { alert('Your cart is empty.'); return; }
+            document.getElementById('cartModal').style.display = 'none';
+            selectedPickup = '';
+            document.getElementById('stationList').innerHTML = '';
+            document.getElementById('gpsStatus').textContent = '';
+            document.getElementById('gpsStatus').className = 'gps-status';
+            document.getElementById('selectedStation').style.display = 'none';
+            document.getElementById('pickupSelect').value = '';
+            goStep1();
+            document.getElementById('pickupModal').style.display = 'flex';
+        }
+
+        function goStep1() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+        }
+
+        function goStep2() {
+            if (!selectedPickup) { alert('Please select a pickup station first.'); return; }
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            selectPayment(null);
+        }
+
+        function selectPayment(method) {
+            ['mpesa','airtel','bank','cod'].forEach(m => {
+                document.getElementById('fields-' + m).style.display = method === m ? 'block' : 'none';
+            });
+            if (method) {
+                const radio = document.querySelector(`input[name="payMethod"][value="${method}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.querySelectorAll('.pay-option').forEach(el => {
+                el.classList.toggle('selected', el.querySelector('input').value === method);
+            });
+        }
+
+        function confirmOrder() {
+            const methodEl = document.querySelector('input[name="payMethod"]:checked');
+            if (!methodEl) { alert('Please select a payment method.'); return; }
+            const method = methodEl.value;
+            if (method === 'mpesa' && !document.getElementById('mpesaPhone').value.trim()) { alert('Please enter your M-Pesa phone number.'); return; }
+            if (method === 'airtel' && !document.getElementById('airtelPhone').value.trim()) { alert('Please enter your Airtel Money number.'); return; }
+            if (method === 'bank') {
+                if (!document.getElementById('bankSelect').value) { alert('Please select your bank.'); return; }
+                if (!document.getElementById('bankAccount').value.trim()) { alert('Please enter your account number.'); return; }
+            }
+            const methodLabels = { mpesa:'M-Pesa', airtel:'Airtel Money', bank:'Bank Transfer', cod:'Pay on Delivery' };
+            const total = cart.reduce((a,c) => a + c.price * c.qty, 0);
+            const items = cart.map(c => ({ name: c.name, qty: c.qty, price: c.price }));
+            fetch('/api/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ user: { name: currentUser.name, email: currentUser.email, phone: currentUser.phone }, items, total, pickup: selectedPickup, payment: methodLabels[method] })
+            })
+            .then(r => r.json())
+            .catch(() => ({ ok: true })) // network fallback — still confirm to user
+            .then(() => {
+                document.getElementById('pickupModal').style.display = 'none';
+                alert(`Order placed!\nThank you, ${currentUser.name}.\nPickup: ${selectedPickup}\nPayment: ${methodLabels[method]}\nTotal: KSh ${total.toLocaleString()}${method==='cod' ? '\n(Pay on delivery at pickup station)' : ''}`);
+                trackActivity('order_placed', `KSh ${total.toLocaleString()} via ${methodLabels[method]} — pickup: ${selectedPickup}`);
+                cart = [];
+                updateCartBadge();
+            });
+        }
+
+        // ── Ratings ──
+        function starsHTML(avg) {
+            let s = '';
+            for (let i = 1; i <= 5; i++)
+                s += `<span style="color:${i <= Math.round(avg) ? '#f5a623' : '#ccc'}">&#9733;</span>`;
+            return s;
+        }
+
+        let carouselImages = [];
+        let carouselIndex = 0;
+
+        function carouselStep(dir) {
+            carouselIndex = (carouselIndex + dir + carouselImages.length) % carouselImages.length;
+            renderCarousel();
+        }
+
+        function renderCarousel() {
+            document.getElementById('dImg').src = carouselImages[carouselIndex] || '';
+            const dots = document.getElementById('carouselDots');
+            dots.innerHTML = carouselImages.length > 1
+                ? carouselImages.map((_, i) =>
+                    `<span onclick="carouselIndex=${i};renderCarousel()" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;cursor:pointer;background:${i===carouselIndex?'#4c8c32':'#ccc'};"></span>`
+                  ).join('')
+                : '';
+            const show = carouselImages.length > 1 ? 'inline-block' : 'none';
+            document.getElementById('carouselPrev').style.display = show;
+            document.getElementById('carouselNext').style.display = show;
+        }
+
+        // ── Details ──
+        function openDetails(index) {
+            const p = allProducts[index];
+            carouselImages = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+            carouselIndex = 0;
+            renderCarousel();
+            document.getElementById('dName').textContent = p.name;
+            document.getElementById('dCategory').textContent = p.category || '';
+            document.getElementById('dPrice').innerHTML = priceHTML(p.price, p.originalPrice, true);
+            document.getElementById('dFunctions').textContent = p.functions || 'No description available.';
+            document.getElementById('dWarranty').textContent = p.warranty || 'No warranty information available.';
+            // reset return form
+            document.getElementById('returnForm').style.display = 'none';
+            document.querySelectorAll('input[name="returnReason"]').forEach(r => r.checked = false);
+            document.getElementById('returnCustomReason').value = '';
+
+            currentProductKey = p.name;
+            const votes = ratings[currentProductKey] || [];
+            const bars = document.getElementById('ratingBars');
+            const total = votes.length;
+            const avg = total ? (votes.reduce((a,b)=>a+b,0)/total) : 0;
+
+            let barsHTML = `<div style="margin-bottom:8px;">${starsHTML(avg)} <span style="font-size:0.9rem;color:var(--text-muted);">${avg.toFixed(1)} / 5 (${total} review${total!==1?'s':''})</span></div>`;
+            for (let star = 5; star >= 1; star--) {
+                const count = votes.filter(v => v === star).length;
+                const pct = total ? Math.round((count/total)*100) : 0;
+                barsHTML += `<div class="rating-bar-row">
+                    <span>${star}&#9733;</span>
+                    <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
+                    <span>${count}</span>
+                </div>`;
+            }
+            bars.innerHTML = barsHTML;
+
+            const stars = document.querySelectorAll('#starInput span');
+            stars.forEach(s => { s.style.color = '#ccc'; });
+            stars.forEach(s => {
+                s.onmouseover = () => stars.forEach(x => { x.style.color = x.dataset.v <= s.dataset.v ? '#f5a623' : '#ccc'; });
+                s.onmouseout  = () => stars.forEach(x => { x.style.color = '#ccc'; });
+                s.onclick = () => {
+                    if (!ratings[currentProductKey]) ratings[currentProductKey] = [];
+                    ratings[currentProductKey].push(Number(s.dataset.v));
+                    saveRatings();
+                    openDetails(index);
+                };
+            });
+
+            document.getElementById('detailsCartBtn').onclick = () => { addToCart(index); document.getElementById('detailsModal').style.display='none'; };
+            renderComments(currentProductKey);
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+
+        function toggleReturnForm() {
+            const f = document.getElementById('returnForm');
+            f.style.display = f.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function submitReturn() {
+            if (!currentUser) {
+                alert('Please login first to submit a return request.');
+                document.getElementById('detailsModal').style.display = 'none';
+                openAuth('login');
+                return;
+            }
+            const reasonEl = document.querySelector('input[name="returnReason"]:checked');
+            if (!reasonEl) { alert('Please select a reason for the return.'); return; }
+            const reason = reasonEl.value;
+            const customReason = document.getElementById('returnCustomReason').value.trim();
+            if (reason === 'Other' && !customReason) {
+                alert('Please describe your reason in the text box.'); return;
+            }
+            const productName = document.getElementById('dName').textContent;
+            fetch('/api/return-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ email: currentUser.email, name: currentUser.name, product: productName, reason, customReason })
+            })
+            .then(r => r.json())
+            .then(() => {
+                alert(`Return request submitted!\nProduct: ${productName}\nReason: ${reason}${customReason ? '\nDetails: ' + customReason : ''}\n\nOur team will contact you within 24 hours with return instructions.`);
+                trackActivity('return_request', `${productName} — ${reason}`);
+                document.getElementById('returnForm').style.display = 'none';
+                document.querySelectorAll('input[name="returnReason"]').forEach(r => r.checked = false);
+                document.getElementById('returnCustomReason').value = '';
+            });
+        }
+
+        // ── Comments ──
+        function renderComments(key) {
+            const list = document.getElementById('commentsList');
+            const items = comments[key] || [];
+            if (!items.length) {
+                list.innerHTML = '<p class="no-comments">No comments yet. Be the first!</p>';
+                return;
+            }
+            list.innerHTML = items.map(c => `
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <span class="comment-author">${c.name}</span>
+                        <span class="comment-date">${c.date}</span>
+                    </div>
+                    <p class="comment-text">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            const name = document.getElementById('commentName').value.trim();
+            const text = document.getElementById('commentText').value.trim();
+            if (!name || !text) return;
+            if (!comments[currentProductKey]) comments[currentProductKey] = [];
+            comments[currentProductKey].push({
+                name, text,
+                date: new Date().toLocaleDateString('en-KE', { day:'numeric', month:'short', year:'numeric' })
+            });
+            saveComments();
+            document.getElementById('commentName').value = '';
+            document.getElementById('commentText').value = '';
+            renderComments(currentProductKey);
+        }
+
+        // ── Cart ──
+        function addToCart(index) {
+            const p = allProducts[index];
+            const existing = cart.find(c => c.name === p.name);
+            if (existing) { existing.qty++; }
+            else { cart.push({ ...p, qty: 1 }); }
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            document.getElementById('cartCount').textContent = cart.reduce((a,c) => a + c.qty, 0);
+        }
+
+        function openCart() {
+            const container = document.getElementById('cartItems');
+            const totalEl   = document.getElementById('cartTotal');
+            const promptEl  = document.getElementById('checkoutPrompt');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (!cart.length) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px 0;">Your cart is empty.</p>';
+                totalEl.innerHTML = '';
+                promptEl.style.display = 'none';
+                checkoutBtn.style.display = 'none';
+            } else {
+                container.innerHTML = cart.map((item, i) => `
+                    <div class="cart-item">
+                        <img src="${(item.images && item.images[0]) || item.image}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <p>${item.name}</p>
+                            ${item.originalPrice && item.originalPrice > item.price
+                                ? `<p><span class="price-original" style="font-size:0.8rem;">KSh ${Number(item.originalPrice).toLocaleString()}</span> <span class="price-current">KSh ${Number(item.price).toLocaleString()}</span> <span class="discount-badge">${Math.round((1-item.price/item.originalPrice)*100)}% OFF</span> &times; ${item.qty}</p>`
+                                : `<p style="color:var(--accent);font-weight:bold;">KSh ${Number(item.price).toLocaleString()} &times; ${item.qty}</p>`
+                            }
+                        </div>
+                        <div class="cart-item-controls">
+                            <button onclick="changeQty(${i},-1)">-</button>
+                            <span>${item.qty}</span>
+                            <button onclick="changeQty(${i},1)">+</button>
+                        </div>
+                        <button class="cart-remove" onclick="removeFromCart(${i})">&#10005;</button>
+                    </div>
+                `).join('');
+                const grand = cart.reduce((a,c) => a + c.price * c.qty, 0);
+                totalEl.innerHTML = `<strong>Total: KSh ${grand.toLocaleString()}</strong>`;
+                checkoutBtn.style.display = 'block';
+                promptEl.style.display = currentUser ? 'none' : 'block';
+            }
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+
+        function changeQty(i, delta) {
+            cart[i].qty += delta;
+            if (cart[i].qty <= 0) cart.splice(i, 1);
+            updateCartBadge();
+            openCart();
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            updateCartBadge();
+            openCart();
+        }
+
+        // ── Message Us ──
+        function submitMessage(e) {
+            e.preventDefault();
+            const name   = document.getElementById('msgName').value.trim();
+            const email  = document.getElementById('msgEmail').value.trim();
+            const text   = document.getElementById('msgText').value.trim();
+            const status = document.getElementById('msgStatus');
+            const btn    = document.getElementById('msgSubmitBtn');
+            btn.disabled = true;
+            status.textContent = '';
+            fetch('/api/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ name, email, text })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) { status.style.color='#e53935'; status.textContent = data.error || 'Failed to send. Try again.'; btn.disabled=false; return; }
+                status.style.color = '#2e7d32';
+                status.textContent = '✔ Message sent! We\'ll get back to you within 24 hours.';
+                trackActivity('message_sent', email);
+                document.getElementById('msgText').value = '';
+                btn.disabled = false;
+                if (document.getElementById('profileModal').style.display !== 'none') loadMyMessages();
+            })
+            .catch(() => { status.style.color='#e53935'; status.textContent='Network error. Please try again.'; btn.disabled=false; });
+        }
+
+        // ── Nav listeners ──
+        document.getElementById('cartLink').addEventListener('click', e => { e.preventDefault(); openCart(); });
+        document.getElementById('msgLink').addEventListener('click', e => { e.preventDefault(); document.getElementById('message-section').scrollIntoView({ behavior:'smooth' }); });
+        document.getElementById('accountBtn').addEventListener('click', () => {
+            if (currentUser) openProfile();
+            else openAuth('login');
+        });
+        document.getElementById('ordersNavLink').addEventListener('click', e => {
+            e.preventDefault();
+            if (currentUser) openOrderTracker();
+            else openAuth('login');
+        });
+
+        document.getElementById('notifNavLink').addEventListener('click', e => {
+            e.preventDefault();
+            if (currentUser) openNotifications();
+            else openAuth('login');
+        });
+
+        // restore session
+        if (currentUser) {
+            document.getElementById('accountBtn').textContent = '👤 ' + currentUser.name;
+            document.getElementById('ordersNavLink').style.display = 'inline-block';
+            document.getElementById('notifNavLink').style.display = 'inline-block';
+            startOrderPolling();
+        }
+
+        let activeCategory = 'all';
+
+        async function loadProducts(category = 'all') {
+            activeCategory = category;
+            const list = document.getElementById('product-list');
+            list.innerHTML = '<p>Loading products...</p>';
+            try {
+                const res = await fetch('/api/products');
+                if (!res.ok) throw new Error();
+                allProducts = await res.json();
+                applyFilters();
+            } catch (err) {
+                list.innerHTML = '<p>Unable to load products right now.</p>';
+            }
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            filteredProducts = allProducts.filter(p => {
+                const catMatch = activeCategory === 'all' || (p.category || '').toLowerCase() === activeCategory;
+                const nameMatch = !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+                return catMatch && nameMatch;
+            });
+            currentPage = 1;
+            renderPage();
+        }
+
+        function priceHTML(price, originalPrice, large) {
+            const hasDiscount = originalPrice && originalPrice > price;
+            const pct = hasDiscount ? Math.round((1 - price / originalPrice) * 100) : 0;
+            if (hasDiscount) {
+                return `<div class="price-block">
+                    <span class="price-original">KSh ${Number(originalPrice).toLocaleString()}</span>
+                    <span class="price-current${large?' large':''}">KSh ${Number(price).toLocaleString()}</span>
+                    <span class="discount-badge">-${pct}% OFF</span>
+                </div>`;
+            }
+            return `<div class="price-block"><span class="price-current${large?' large':''}">KSh ${Number(price).toLocaleString()}</span></div>`;
+        }
+
+        function renderPage() {
+            const list = document.getElementById('product-list');
+            const start = (currentPage - 1) * PER_PAGE;
+            const pageItems = filteredProducts.slice(start, start + PER_PAGE);
+            if (!pageItems.length) {
+                const q = document.getElementById('searchInput').value.trim();
+                list.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px 0;grid-column:1/-1;">
+                    ${ q ? `&#128269; No products found for "<strong>${q}</strong>".` : 'No products available yet.' }
+                </p>`;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+            list.innerHTML = pageItems.map((product, i) => {
+                const outOfStock = product.available === false;
+                const inWishlist = wishlist.some(w => w.name === product.name);
+                return `
+                <article class="product-card${outOfStock ? ' card-oos' : ''}">
+                    <div style="position:relative;">
+                        <img src="${(product.images && product.images[0]) || product.image || 'https://via.placeholder.com/300?text=Product'}" alt="${product.name}" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:12px;${outOfStock ? 'filter:grayscale(60%);opacity:0.75;' : ''}">
+                        ${outOfStock ? '<div class="oos-overlay">&#128683; Out of Stock</div>' : ''}
+                        <button class="wishlist-btn${inWishlist ? ' active' : ''}" onclick="toggleWishlist(${start + i})" title="${inWishlist ? 'Remove from wishlist' : 'Save to wishlist'}">${inWishlist ? '&#10084;' : '&#9825;'}</button>
+                    </div>
+                    <span class="avail-tag ${outOfStock ? 'out' : 'in'}">${outOfStock ? 'Out of Stock' : 'Available'}</span>
+                    <h3>${product.name}</h3>
+                    ${priceHTML(product.price, product.originalPrice, false)}
+                    <div class="card-actions">
+                        <button class="btn-details" onclick="openDetails(${start + i})">Details</button>
+                        <button class="btn-add-cart" onclick="addToCart(${start + i})" ${outOfStock ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>Add to Cart</button>
+                    </div>
+                    ${outOfStock ? '<p class="oos-notice">&#128337; Currently unavailable — check back soon</p>' : ''}
+                </article>`;
+            }).join('');
+            renderPagination();
+        }
+
+        function renderPagination() {
+            const total = Math.ceil(filteredProducts.length / PER_PAGE);
+            const pg = document.getElementById('pagination');
+            if (total <= 1) { pg.innerHTML = ''; return; }
+            let html = '';
+            html += `<button class="pg-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+            for (let i = 1; i <= total; i++) {
+                html += `<button class="pg-btn ${i === currentPage ? 'pg-active' : ''}" onclick="goPage(${i})">${i}</button>`;
+            }
+            html += `<button class="pg-btn" onclick="goPage(${currentPage + 1})" ${currentPage === total ? 'disabled' : ''}>Next &raquo;</button>`;
+            pg.innerHTML = html;
+        }
+
+        function goPage(page) {
+            const total = Math.ceil(filteredProducts.length / PER_PAGE);
+            if (page < 1 || page > total) return;
+            currentPage = page;
+            renderPage();
+            document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterCategory(category) {
+            activeCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.category === category);
+            });
+            currentPage = 1;
+            applyFilters();
+            document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts('all');
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => filterCategory(btn.dataset.category));
+            });
+        });
+    </script>
+</body>
+</html>
+
